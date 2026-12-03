@@ -7,7 +7,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const COL = { I: '#e6e9ef', L4: '#ff6b5b', L3: '#f5b83d', L2: '#5b9bff', L1: '#b18cf2' };
+const COL = { I: '#1d232c', L4: '#1f4e99', L3: '#3b6fc4', L2: '#6b93d6', L1: '#9db5df' };
 const use = (id, x, y, w, h, extra = '') => `<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
 const tsym = k => (k === 'L1' ? 'L1' : 'T' + k[1]);
 const onView = (el, fn, th = 0.3) => {
@@ -23,7 +23,7 @@ const press = (btns, on) => btns.forEach(b => b.setAttribute('aria-pressed', Str
   const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   let h = '';
   for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++)
-    h += `<rect x="${x * 4}" y="${y * 4}" width="4" height="4" fill="hsl(${r() * 360 | 0} ${45 + r() * 45 | 0}% ${30 + r() * 45 | 0}%)"/>`;
+    h += `<rect x="${x * 4}" y="${y * 4}" width="4" height="4" fill="hsl(218 12% ${38 + r() * 50 | 0}%)"/>`;
   const p = $('#nz');
   if (p) p.innerHTML = h;
 }
@@ -49,7 +49,7 @@ function hero() {
   st.append(cap);
   const dec = document.createElement('div');
   dec.className = 'h-lab';
-  dec.style.color = '#5b9bff';
+  dec.style.color = '#2f5fb3';
   dec.textContent = 'decompose →';
   st.append(dec);
   const axis = document.createElement('div');
@@ -65,7 +65,6 @@ function hero() {
     it.el = c;
     const l = document.createElement('div');
     l.className = 'h-lab';
-    l.style.color = COL[it.k];
     st.append(l);
     it.lab = l;
   }
@@ -150,7 +149,7 @@ function editor() {
   }));
   const ms = [['L1', use('L1', 0, 0, 160, 100)], ['L2', '<rect width="160" height="100" fill="url(#ck)"/>' + use('L2', 0, 0, 160, 100)],
     ['L3', '<rect width="160" height="100" fill="url(#ck)"/>' + use('L3', 0, 0, 160, 100, 'class="l3"')], ['L4', '<rect width="160" height="100" fill="url(#ck)"/>' + use('L4', 0, 0, 160, 100)]];
-  stack.innerHTML = ms.map(([k, h], i) => `<div class="ms" data-i="${i}" style="--c:${COL[k]}"><svg viewBox="0 0 160 100" ${k === 'L4' ? 'class="l4"' : ''}>${h}</svg></div>`).join('') + `<div class="ms comp" style="--c:#e6e9ef"><svg viewBox="0 0 160 100">${use('L1', 0, 0, 160, 100)}${use('L2', 0, 0, 160, 100)}${use('L3', 0, 0, 160, 100, 'class="l3"')}<g class="l4">${use('L4', 0, 0, 160, 100)}</g></svg></div><div class="ms-cap"></div>`;
+  stack.innerHTML = ms.map(([k, h], i) => `<div class="ms" data-i="${i}" style="--c:${COL[k]}"><svg viewBox="0 0 160 100" ${k === 'L4' ? 'class="l4"' : ''}>${h}</svg></div>`).join('') + `<div class="ms comp" style="--c:#1d232c"><svg viewBox="0 0 160 100">${use('L1', 0, 0, 160, 100)}${use('L2', 0, 0, 160, 100)}${use('L3', 0, 0, 160, 100, 'class="l3"')}<g class="l4">${use('L4', 0, 0, 160, 100)}</g></svg></div><div class="ms-cap"></div>`;
   const cards = $$('.ms', stack), mcap = $('.ms-cap', stack);
   let flat = false, dx = 0, dy = 0, drag = null;
   const say = s => { msg.textContent = s; };
@@ -266,18 +265,18 @@ function method() {
   let g1 = '', gF = '', g2 = '', gL = '', gC = '', g3 = '', g4 = '', g5 = '';
   /* step 1: layers, canvases, clip */
   g1 += tx(72, 30, 'Composite I', 'text-anchor="middle" font-size="13" font-weight="700"') + use('I', 22, 38, 100, 62.5) +
-    '<rect x="22" y="38" width="100" height="62.5" fill="none" stroke="#e6e9ef" stroke-width="1.5"/><path d="M72 101 V176 H48.4 V196" stroke="#59627a" fill="none"/>';
+    '<rect x="22" y="38" width="100" height="62.5" fill="none" stroke="#1d232c" stroke-width="1.5"/><path d="M72 101 V176 H48.4 V196" stroke="#a7b0bd" fill="none"/>';
   LAY.forEach((k, i) => {
     const x = CX[i], c = COL[k], B = k === 'L1' ? 'L1' : 'B' + k[1], Wt = k === 'L1' ? 'L1' : 'W' + k[1];
-    g1 += tx(x, 30, k + (k === 'L4' ? ' (front)' : k === 'L1' ? ' (back)' : ''), `text-anchor="middle" font-size="13" font-weight="700" style="fill:${c}"`) +
+    g1 += tx(x, 30, k + (k === 'L4' ? ' (front)' : k === 'L1' ? ' (back)' : ''), `text-anchor="middle" font-size="13" font-weight="700"`) +
       use(tsym(k), x - 50, 38, 100, 62.5) + `<rect x="${x - 50}" y="38" width="100" height="62.5" fill="none" stroke="${c}" stroke-width="1.5"/>` +
-      `<path d="M${x} 101 V111 M${x - 36} 119 V111 H${x + 36} V119" stroke="#59627a" fill="none"/>` +
+      `<path d="M${x} 101 V111 M${x - 36} 119 V111 H${x + 36} V119" stroke="#a7b0bd" fill="none"/>` +
       use(B, x - 66, 120, 60, 37.5) + use(Wt, x + 6, 120, 60, 37.5) +
-      `<rect x="${x - 66}" y="120" width="60" height="37.5" fill="none" stroke="#3a4356"/><rect x="${x + 6}" y="120" width="60" height="37.5" fill="none" stroke="#3a4356"/>` +
+      `<rect x="${x - 66}" y="120" width="60" height="37.5" fill="none" stroke="#c9d0d9"/><rect x="${x + 6}" y="120" width="60" height="37.5" fill="none" stroke="#c9d0d9"/>` +
       tx(x - 36, 172, 'over black', 'text-anchor="middle" font-size="11" class="mu"') + tx(x + 36, 172, 'over white', 'text-anchor="middle" font-size="11" class="mu"');
   });
-  gF += '<rect x="14" y="186" width="972" height="54" rx="4" fill="#020304" stroke="#2a3242"/><rect x="14" y="189" width="972" height="5" fill="url(#spk)"/><rect x="14" y="232" width="972" height="5" fill="url(#spk)"/>';
-  gF += `<g class="fr" style="transition-delay:0ms">${use('I', 26, 198, 44.8, 28)}<rect x="26" y="198" width="44.8" height="28" fill="none" stroke="#e6e9ef"/></g>` + tx(48.4, 258, 'frame 0', 'text-anchor="middle" font-size="11.5" class="mu"');
+  gF += '<rect x="14" y="186" width="972" height="54" rx="4" fill="#2b2f36" stroke="#2b2f36"/><rect x="14" y="189" width="972" height="5" fill="url(#spk)"/><rect x="14" y="232" width="972" height="5" fill="url(#spk)"/>';
+  gF += `<g class="fr" style="transition-delay:0ms">${use('I', 26, 198, 44.8, 28)}<rect x="26" y="198" width="44.8" height="28" fill="none" stroke="#1d232c"/></g>` + tx(48.4, 258, 'frame 0', 'text-anchor="middle" font-size="11.5" class="mu"');
   const frameX = [];
   LAY.forEach((k, i) => {
     const x0 = CX[i] - 95, c = COL[k];
@@ -286,56 +285,55 @@ function method() {
       frameX.push([fx + 22.4, i]);
       gF += `<g class="fr" style="transition-delay:${(1 + i * 4 + j) * 70}ms">${use(id, fx, 198, 44.8, 28)}<rect x="${fx}" y="198" width="44.8" height="28" fill="none" stroke="${c}" stroke-opacity=".7"/></g>`;
     }
-    gF += `<path d="M${x0} 245 H${x0 + 189.7}" stroke="${c}" stroke-width="2"/>` + tx(CX[i], 259, `${k}: 2 × black, 2 × white`, `text-anchor="middle" font-size="11.5" style="fill:${c}"`);
+    gF += `<path d="M${x0} 245 H${x0 + 189.7}" stroke="${c}" stroke-width="2"/>` + tx(CX[i], 259, `${k}: 2 × black, 2 × white`, `text-anchor="middle" font-size="11.5"`);
   });
   /* step 2: VAE and latents */
   g2 += '<path class="fan" d="M48.4 227 V284"/>';
   frameX.forEach(([fx, i]) => { g2 += `<path class="fan" d="M${fx} 227 L${CX[i]} 284"/>`; });
-  g2 += '<rect x="14" y="284" width="972" height="30" rx="6" fill="#1b2433" stroke="#3c5a8f"/>' +
+  g2 += '<rect x="14" y="284" width="972" height="30" rx="6" fill="#eaf0fa" stroke="#2f5fb3"/>' +
     tx(500, 304, 'Video VAE encoder<tspan class="mu" font-weight="400">   frozen · 4 frames → 1 latent</tspan>', 'text-anchor="middle" font-size="14" font-weight="700"') +
-    tx(962, 305, '❄', 'font-size="15" style="fill:#5b9bff"') +
-    '<path d="M50 314 V340" stroke="#59627a"/>' + CX.map(x => `<path d="M${x} 314 V338" stroke="#59627a"/>`).join('');
-  gL += use('I', 22, 342, 56, 35) + '<rect x="22" y="342" width="56" height="35" fill="none" stroke="#e6e9ef"/>' + tx(86, 362, 'c', 'font-size="15" font-weight="700" font-style="italic"');
+    '<path d="M50 314 V340" stroke="#a7b0bd"/>' + CX.map(x => `<path d="M${x} 314 V338" stroke="#a7b0bd"/>`).join('');
+  gL += use('I', 22, 342, 56, 35) + '<rect x="22" y="342" width="56" height="35" fill="none" stroke="#1d232c"/>' + tx(86, 362, 'c', 'font-size="15" font-weight="700" font-style="italic"');
   LAY.forEach((k, i) => {
     const x = CX[i] - 30, y = 344, c = COL[k];
     gL += `<path d="M${x} ${y} l8 -7 h60 l-8 7 z" fill="${c}" opacity=".55"/><path d="M${x + 60} ${y} l8 -7 v37.5 l-8 7 z" fill="${c}" opacity=".3"/>` +
       use(tsym(k), x, y, 60, 37.5) + `<rect class="nzr" x="${x}" y="${y}" width="60" height="37.5" fill="url(#nz)" opacity="0"/>` +
       `<rect x="${x}" y="${y}" width="60" height="37.5" fill="none" stroke="${c}" stroke-width="1.5"/>` +
-      tx(CX[i], 400, 'latent of ' + k, `text-anchor="middle" font-size="11.5" style="fill:${c}"`);
+      tx(CX[i], 400, 'latent of ' + k, `text-anchor="middle" font-size="11.5"`);
   });
-  gC += tx(86, 377, 'clean', 'font-size="11.5" font-weight="700" style="fill:#3ccf7a"');
+  gC += tx(86, 377, 'clean', 'font-size="11.5" font-weight="700" class="ac"');
   /* step 3: noise */
-  g3 += CX.map(x => tx(x + 44, 368, '+ ε', 'font-size="14" font-weight="700" style="fill:#f5b83d"')).join('') +
+  g3 += CX.map(x => tx(x + 44, 368, '+ ε', 'font-size="14" font-weight="700" class="ac"')).join('') +
     `<text x="560" y="440" text-anchor="middle" font-family="Noto Serif, Georgia, serif" font-size="22">x<tspan font-size="14" dy="5">σ</tspan><tspan dy="-5"> = (1 − σ) x</tspan><tspan font-size="14" dy="5">0</tspan><tspan dy="-5"> + σ ε</tspan></text>`;
   /* step 4: composite guidance */
-  const pbox = (x, lab, hot) => `<rect x="${x - 14}" y="446" width="${hot ? 32 : 28}" height="22" rx="5" fill="#241d47" stroke="#8b7cf6"/>` +
+  const pbox = (x, lab, hot) => `<rect x="${x - 14}" y="446" width="${hot ? 32 : 28}" height="22" rx="5" fill="#ffffff" stroke="#2f5fb3"/>` +
     `<text x="${x + (hot ? 2 : 0)}" y="461.5" text-anchor="middle" font-family="Noto Serif, Georgia, serif" font-style="italic" font-size="14">${lab}</text>` +
-    (hot ? `<circle cx="${x + 18}" cy="446" r="4" fill="#ff8a3d"/>` : '');
-  g4 += '<path d="M50 378 V446 M50 432 H95 V446" stroke="#5b9bff" fill="none" stroke-width="1.5"/>' + pbox(50, 'P') + pbox(95, 'P<tspan font-size="10" dy="3">c</tspan>', true);
-  CX.forEach(x => { g4 += `<path d="M${x} 386 V446" stroke="#59627a"/>` + pbox(x, 'P') + `<path d="M${x} 468 V492" stroke="#59627a"/>`; });
-  g4 += '<path d="M50 468 V492" stroke="#59627a"/><path d="M95 468 V500" stroke="#5b9bff" stroke-width="1.5"/>' +
-    '<path d="M50 500 H865" stroke="#5b9bff" stroke-width="2"/><path class="bus-flow" d="M95 500 H865"/>' +
-    [50, ...CX].map(x => `<circle cx="${x}" cy="500" r="8" fill="#0d1117" stroke="#5b9bff" stroke-width="1.5"/><path d="M${x - 4.5} 500 H${x + 4.5} M${x} 495.5 V504.5" stroke="#5b9bff" stroke-width="1.5"/>`).join('') +
-    tx(557, 461, 'patch embedding', 'text-anchor="middle" font-size="12" style="fill:#b597ff"') +
-    tx(557, 524, 'added to every frame’s tokens', 'text-anchor="middle" font-size="12" style="fill:#8fb7ff"') +
-    tx(762, 524, 'only ~0.6M parameters', 'text-anchor="middle" font-size="12" style="fill:#8fb7ff"');
+    (hot ? `<circle cx="${x + 18}" cy="446" r="4" fill="#2f5fb3"/>` : '');
+  g4 += '<path d="M50 378 V446 M50 432 H95 V446" stroke="#2f5fb3" fill="none" stroke-width="1.5"/>' + pbox(50, 'P') + pbox(95, 'P<tspan font-size="10" dy="3">c</tspan>', true);
+  CX.forEach(x => { g4 += `<path d="M${x} 386 V446" stroke="#a7b0bd"/>` + pbox(x, 'P') + `<path d="M${x} 468 V492" stroke="#a7b0bd"/>`; });
+  g4 += '<path d="M50 468 V492" stroke="#a7b0bd"/><path d="M95 468 V500" stroke="#2f5fb3" stroke-width="1.5"/>' +
+    '<path d="M50 500 H865" stroke="#2f5fb3" stroke-width="2"/><path class="bus-flow" d="M95 500 H865"/>' +
+    [50, ...CX].map(x => `<circle cx="${x}" cy="500" r="8" fill="#ffffff" stroke="#2f5fb3" stroke-width="1.5"/><path d="M${x - 4.5} 500 H${x + 4.5} M${x} 495.5 V504.5" stroke="#2f5fb3" stroke-width="1.5"/>`).join('') +
+    tx(557, 461, 'patch embedding', 'text-anchor="middle" font-size="12" class="ac"') +
+    tx(557, 524, 'added to every frame’s tokens', 'text-anchor="middle" font-size="12" class="ac"') +
+    tx(762, 524, 'only ~0.6M parameters', 'text-anchor="middle" font-size="12" class="ac"');
   /* step 5: DiT and outputs */
-  g5 += [50, ...CX].map(x => `<path d="M${x} 508 V540" stroke="#59627a"/>`).join('') +
-    '<rect x="14" y="540" width="972" height="36" rx="8" fill="#241d47" stroke="#7c6cf0"/>' +
-    tx(30, 563, 'Video Diffusion Transformer', 'font-size="14" font-weight="700"') + tx(232, 563, '❄ frozen', 'font-size="12" class="mu"') +
-    '<rect x="300" y="549" width="118" height="19" rx="9.5" fill="#3a2a12" stroke="#b9822b"/>' + tx(359, 562.5, '🔥 LoRA, trained', 'text-anchor="middle" font-size="11.5" style="fill:#f7d9a6"') +
+  g5 += [50, ...CX].map(x => `<path d="M${x} 508 V540" stroke="#a7b0bd"/>`).join('') +
+    '<rect x="14" y="540" width="972" height="36" rx="8" fill="#eaf0fa" stroke="#2f5fb3"/>' +
+    tx(30, 563, 'Video Diffusion Transformer', 'font-size="14" font-weight="700"') + tx(232, 563, 'frozen', 'font-size="12" class="mu"') +
+    '<rect x="300" y="549" width="118" height="19" rx="9.5" fill="#ffffff" stroke="#2f5fb3"/>' + tx(359, 562.5, 'LoRA, trained', 'text-anchor="middle" font-size="11.5" class="ac"') +
     tx(968, 556, 'denoising step <tspan id="m-ktxt">30</tspan> / 30', 'text-anchor="end" font-size="12" class="mu"') +
-    '<rect x="768" y="562" width="200" height="5" rx="2.5" fill="#3b3463"/><rect id="m-kbar" x="768" y="562" width="200" height="5" rx="2.5" fill="#a98bf5"/>' +
+    '<rect x="768" y="562" width="200" height="5" rx="2.5" fill="#d5deec"/><rect id="m-kbar" x="768" y="562" width="200" height="5" rx="2.5" fill="#2f5fb3"/>' +
     tx(30, 612, 'decode +', 'font-size="12" class="mu"') + tx(30, 628, 'matting →', 'font-size="12" class="mu"');
   LAY.forEach((k, i) => {
     const x = CX[i], c = COL[k];
-    g5 += `<path d="M${x} 576 V590" stroke="#59627a"/>` + use(tsym(k), x - 40, 592, 80, 50) +
+    g5 += `<path d="M${x} 576 V590" stroke="#a7b0bd"/>` + use(tsym(k), x - 40, 592, 80, 50) +
       `<rect class="nzo" x="${x - 40}" y="592" width="80" height="50" fill="url(#nz)" opacity="0"/>` +
       `<rect x="${x - 40}" y="592" width="80" height="50" fill="none" stroke="${c}" stroke-width="1.5"/>` +
-      `<text x="${x + 48}" y="622" font-size="14" font-weight="700" style="fill:${c}">L̂<tspan font-size="10" dy="3">${k[1]}</tspan></text>`;
+      `<text x="${x + 48}" y="622" font-size="14" font-weight="700">L̂<tspan font-size="10" dy="3">${k[1]}</tspan></text>`;
   });
   const G = [[g1, 1, 0, 0], [gF, 1, 0, 0], [g2, 2, 0, 0], [gL, 2, 0, 1], [gC, 3, 0, 1], [g3, 3, 3, 1], [g4, 4, 0, 0], [g5, 5, 0, 1]];
-  svg.innerHTML = '<defs><pattern id="spk" width="12" height="5" patternUnits="userSpaceOnUse"><rect x="3" width="6" height="5" rx="1" fill="#2d3442"/></pattern></defs>' +
+  svg.innerHTML = '<defs><pattern id="spk" width="12" height="5" patternUnits="userSpaceOnUse"><rect x="3" width="6" height="5" rx="1" fill="#e9ecf0"/></pattern></defs>' +
     G.map(([h, from, only, keep]) => `<g class="g" data-from="${from}" data-only="${only}" data-keep="${keep}">${h}</g>`).join('');
   const groups = $$('g.g', svg), nzr = $$('.nzr', svg), nzo = $$('.nzo', svg);
   const S = [
@@ -451,7 +449,7 @@ function matting() {
       }
       const ar = clamp(1 - s / 3);
       err = Math.max(err, Math.abs(ar - a));
-      const x = p % W, y = (p / W) | 0, ck = ((x >> 3) + (y >> 3)) & 1 ? 58 : 42;
+      const x = p % W, y = (p / W) | 0, ck = ((x >> 3) + (y >> 3)) & 1 ? 236 : 214;
       for (let c = 0; c < 3; c++) {
         const cr = ar > 1e-3 ? clamp((ib[c] + iw[c] - 1 + ar) / (2 * ar)) : 0;
         A.data[i + c] = ar * 255;
@@ -473,9 +471,9 @@ function priorOurs() {
   const pv = $('#pv');
   if (!pv) return;
   const out = $('#pv-out');
-  const stackA = ['L1', 'T2', 'T3', 'T4'].map((s, i) => `<svg viewBox="0 0 160 100" style="position:absolute;left:25px;top:22px;width:120px;height:75px;outline:1.5px solid #ff5d4f;transform:translateY(${(1.5 - i) * 16}px) rotateX(58deg) rotateZ(-40deg)">${use(s, 0, 0, 160, 100)}</svg>`).join('');
+  const stackA = ['L1', 'T2', 'T3', 'T4'].map((s, i) => `<svg viewBox="0 0 160 100" style="position:absolute;left:25px;top:22px;width:120px;height:75px;outline:1.5px solid #9aa3af;transform:translateY(${(1.5 - i) * 16}px) rotateX(58deg) rotateZ(-40deg)">${use(s, 0, 0, 160, 100)}</svg>`).join('');
   const strip = ['I', 'T4', 'T3', 'T2', 'L1'].map((s, i) => `<svg viewBox="0 0 160 100" style="position:absolute;left:${6 + i * 32.5}px;top:39px;width:30px;height:19px">${use(s, 0, 0, 160, 100)}</svg>`).join('');
-  out.innerHTML = `<div class="o-a">${stackA}</div><div class="o-b"><div style="position:absolute;left:0;right:0;top:31px;height:35px;background:#000;border-radius:3px;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#2d3442 5px 10px,transparent 10px 14px);background-size:14px 3px;background-repeat:repeat-x;background-position:0 1px"></div>${strip}</div>`;
+  out.innerHTML = `<div class="o-a">${stackA}</div><div class="o-b"><div style="position:absolute;left:0;right:0;top:31px;height:35px;background:#2b2f36;border-radius:3px;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#e9ecf0 5px 10px,transparent 10px 14px);background-size:14px 3px;background-repeat:repeat-x;background-position:0 1px"></div>${strip}</div>`;
   const btn = $$('[data-v]', pv);
   let auto = !RM, tm = 0;
   const set = v => {
@@ -524,11 +522,11 @@ function cards() {
 function viewers() {
   const CFG = {
     lica: { img: 'decomp', cols: ['L4 (front)', 'L3', 'L2', 'L1 (back)'], metric: 'IoU@0', max: 1, dp: 3, unit: '', start: 1,
-      rows: [['gt', 'Ground truth', null, '#5b9bff'], ['qwen', 'Qwen-Image-Layered', 0.474, '#ff5d4f'], ['wan', 'Ours, Wan2.2', 0.957, '#3ccf7a'], ['ltx', 'Ours, LTX-2.5', 0.967, '#3ccf7a']] },
+      rows: [['gt', 'Ground truth', null, '#1d232c'], ['qwen', 'Qwen-Image-Layered', 0.474, '#8a94a3'], ['wan', 'Ours, Wan2.2', 0.957, '#2f5fb3'], ['ltx', 'Ours, LTX-2.5', 0.967, '#2f5fb3']] },
     crello: { img: 'crello', cols: ['L5 (front)', 'L4', 'L3', 'L2', 'L1 (back)'], metric: 'IoU@0', max: 1, dp: 3, unit: '', start: 1,
-      rows: [['gt', 'Ground truth', null, '#5b9bff'], ['qwen', 'Qwen-Image-Layered', 0.456, '#ff5d4f'], ['wan', 'Ours, Wan2.2', 0.936, '#3ccf7a'], ['ltx', 'Ours, LTX-2.5', 0.940, '#3ccf7a']] },
+      rows: [['gt', 'Ground truth', null, '#1d232c'], ['qwen', 'Qwen-Image-Layered', 0.456, '#8a94a3'], ['wan', 'Ours, Wan2.2', 0.936, '#2f5fb3'], ['ltx', 'Ours, LTX-2.5', 0.940, '#2f5fb3']] },
     art: { img: 'artwork', cols: ['L3 (front)', 'L2', 'L1 (back)', 'Recomposite'], metric: 'recomposite PSNR', max: 40, dp: 1, unit: ' dB', start: 0,
-      rows: [['qwen', 'Qwen-Image-Layered', 22.2, '#ff5d4f'], ['wan', 'Ours, Wan2.2', 38.4, '#3ccf7a']] }
+      rows: [['qwen', 'Qwen-Image-Layered', 22.2, '#8a94a3'], ['wan', 'Ours, Wan2.2', 38.4, '#2f5fb3']] }
   };
   $$('[data-cv]').forEach(host => {
     const c = CFG[host.dataset.cv];
@@ -567,7 +565,7 @@ function race() {
   let set = 'avg', raf = 0;
   const btn = $$('[data-r]', $('#race-stage'));
   const build = () => {
-    el.innerHTML = RD[set].map(([n, , o]) => `<span class="nm">${n}</span><span class="tr" style="--rc:${o ? '#3ccf7a' : '#ff5d4f'}"><i></i></span><span class="t"></span>`).join('');
+    el.innerHTML = RD[set].map(([n, , o]) => `<span class="nm">${n}</span><span class="tr" style="--rc:${o ? '#2f5fb3' : '#b4bcc7'}"><i></i></span><span class="t"></span>`).join('');
   };
   const paint = sim => {
     const rows = RD[set], T = Math.max(...rows.map(r => r[1])), q = rows.find(r => /Qwen/.test(r[0]))[1];

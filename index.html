@@ -19,7 +19,7 @@
 <!-- Shared artwork: one sample poster drawn as four RGBA layers (L1 back ... L4 front) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2a3140"/><rect width="5" height="5" fill="#3a4354"/><rect x="5" y="5" width="5" height="5" fill="#3a4354"/></pattern>
+    <pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#d3d8df"/><rect width="5" height="5" fill="#bfc6d0"/><rect x="5" y="5" width="5" height="5" fill="#bfc6d0"/></pattern>
     <pattern id="nz" width="40" height="24" patternUnits="userSpaceOnUse"></pattern>
     <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#757575"/><stop offset="1" stop-color="#1d1d1d"/></linearGradient>
     <clipPath id="phc"><rect x="61" y="26" width="40" height="53"/></clipPath>
@@ -201,7 +201,7 @@
     </div>
     <div class="tm-eq">α = 1 − mean(I<sup>w</sup> − I<sup>b</sup>) &emsp; C = (I<sup>b</sup> + I<sup>w</sup> − 1 + α) / 2α</div>
     <div class="ctrls">
-      <label class="rng" for="tm-col" style="flex:0 0 auto"><span>Layer color</span><input type="color" id="tm-col" value="#ff6b5b"></label>
+      <label class="rng" for="tm-col" style="flex:0 0 auto"><span>Layer color</span><input type="color" id="tm-col" value="#2f5fb3"></label>
       <label class="rng" for="tm-op"><span>Opacity</span><input type="range" id="tm-op" min="0" max="100" value="70"><b id="tm-opv">0.70</b></label>
       <span class="note" id="tm-err" style="margin:0"></span>
     </div>
@@ -232,9 +232,9 @@
     <div class="pv">
       <div class="pv-img"><svg viewBox="0 0 160 100" role="img" aria-label="Input image"><use href="#I" width="160" height="100"/></svg></div>
       <span class="pv-arrow">→</span>
-      <div class="pv-box"><div class="flip"><div class="face a">RGBA VAE<small>🔥 new, trained first</small></div><div class="face b">Video VAE<small>❄ frozen, unchanged</small></div></div></div>
+      <div class="pv-box"><div class="flip"><div class="face a">RGBA VAE<small>new, trained first</small></div><div class="face b">Video VAE<small>frozen, unchanged</small></div></div></div>
       <span class="pv-arrow">→</span>
-      <div class="pv-box"><div class="flip"><div class="face a">Layered DiT<small>🔥 layer-specific changes</small></div><div class="face b">Video DiT<small>❄ frozen + 🔥 LoRA</small></div></div></div>
+      <div class="pv-box"><div class="flip"><div class="face a">Layered DiT<small>layer-specific changes</small></div><div class="face b">Video DiT<small>frozen + LoRA</small></div></div></div>
       <span class="pv-arrow">→</span>
       <div class="pv-out" id="pv-out"></div>
     </div>
@@ -265,10 +265,10 @@
 <section class="container" id="results">
   <h2>Best results on Crello, LICA and PrismLayersPro</h2>
   <div class="cards" id="cards">
-    <button type="button" class="card c-blue" data-cell="5"><div class="k">Crello</div><div class="v" data-to="52.6" data-dp="1" data-suf="%">52.6%</div><div class="d">lower RGB L1 than LayerD, the lowest of all methods</div><div class="vs">0.036 vs 0.076 LayerD</div></button>
-    <button type="button" class="card c-green" data-cell="9"><div class="k">LICA, zero-shot</div><div class="v" data-to="5.5" data-dp="1" data-pre="+">+5.5</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.755 vs 0.700 LayerD</div></button>
-    <button type="button" class="card c-amber" data-cell="15"><div class="k">PrismLayersPro, zero-shot</div><div class="v" data-to="4.7" data-dp="1" data-pre="+">+4.7</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.742 vs 0.695 Stable-Layers</div></button>
-    <button type="button" class="card c-purple" data-cell="4"><div class="k">Crello</div><div class="v" data-to="0.936" data-dp="3">0.936</div><div class="d">IoU@5, the best of all methods</div><div class="vs">0.936 vs 0.931 LiWi<sup>†</sup></div></button>
+    <button type="button" class="card" data-cell="5"><div class="k">Crello</div><div class="v" data-to="52.6" data-dp="1" data-suf="%">52.6%</div><div class="d">lower RGB L1 than LayerD, the lowest of all methods</div><div class="vs">0.036 vs 0.076 LayerD</div></button>
+    <button type="button" class="card" data-cell="9"><div class="k">LICA, zero-shot</div><div class="v" data-to="5.5" data-dp="1" data-pre="+">+5.5</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.755 vs 0.700 LayerD</div></button>
+    <button type="button" class="card" data-cell="15"><div class="k">PrismLayersPro, zero-shot</div><div class="v" data-to="4.7" data-dp="1" data-pre="+">+4.7</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.742 vs 0.695 Stable-Layers</div></button>
+    <button type="button" class="card" data-cell="4"><div class="k">Crello</div><div class="v" data-to="0.936" data-dp="3">0.936</div><div class="d">IoU@5, the best of all methods</div><div class="vs">0.936 vs 0.931 LiWi<sup>†</sup></div></button>
   </div>
   <p class="tcap" style="text-align:center">Click a card to find it in the table. All numbers are for LayersAsFrames with LTX-2.5.</p>
 
@@ -314,11 +314,11 @@
         <div class="a"></div><div class="b"></div><div class="c"></div>
         <span style="right:8px;top:8px">MRT · 10M+ layered samples</span>
         <span class="lb">PixelART · 4M</span>
-        <span class="lc" style="color:#3ccf7a;font-weight:700">← ours</span>
+        <span class="lc">← ours</span>
       </div>
       <div>
         <div class="dv-k">19.3K</div>
-        <p style="color:#e6e9ef;font-size:17px">public designs, drawn to scale against the layered corpora of prior work.</p>
+        <p class="lead2" style="color:var(--s-ink)">public designs, drawn to scale against the layered corpora of prior work.</p>
         <p>With just 1,000 designs (about 5%), LayersAsFrames reaches 0.809 IoU@0, close to full-data training. Even 100 designs give 0.743.</p>
       </div>
     </div>
@@ -349,8 +349,8 @@
 <section class="container">
   <h2>One recipe, two video models, beyond designs</h2>
   <div class="cards">
-    <div class="card c-amber" style="cursor:default"><div class="k">Two video models</div><div class="v">5.7B and 21.7B</div><div class="d">Wan2.2 and LTX-2.5 with one recipe. Both beat every baseline zero-shot.</div></div>
-    <div class="card c-purple" style="cursor:default"><div class="k">Beyond designs</div><div class="v">24.21 dB</div><div class="d">best PSNR for textile color separation, fine-tuned on only 150 artworks.</div></div>
+    <div class="card static"><div class="k">Two video models</div><div class="v">5.7B and 21.7B</div><div class="d">Wan2.2 and LTX-2.5 with one recipe. Both beat every baseline zero-shot.</div></div>
+    <div class="card static"><div class="k">Beyond designs</div><div class="v">24.21 dB</div><div class="d">best PSNR for textile color separation, fine-tuned on only 150 artworks.</div></div>
   </div>
   <div class="stage gap-top" data-cv="art">
     <div class="stage-head"><h3 class="stage-title">Trained on designs, works on paintings</h3><p class="stage-sub">Zero-shot on a painting: the girl, the meadow and the background come apart.</p></div>
