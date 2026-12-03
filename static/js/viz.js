@@ -554,42 +554,135 @@ function viewers() {
   });
 }
 
-/* ---------- 8. Speed race ---------- */
-function race() {
-  const el = $('#race');
-  if (!el) return;
-  const RD = {
-    avg: [['LayersAsFrames, Wan2.2', 8.0, 1], ['LayersAsFrames, LTX-2.5', 14.9, 1], ['Stable-Layers', 59.6, 0], ['Qwen-Image-Layered', 62.1, 0]],
-    k8: [['LayersAsFrames, Wan2.2', 17, 1], ['LayersAsFrames, LTX-2.5', 30, 1], ['Qwen-Image-Layered', 121, 0]]
+/* ---------- shared line chart (SVG, drawn at real pixel size) ---------- */
+function lineChart(o) {
+  const svg = o.svg, fig = o.fig, N = o.x.length;
+  let data = o.data, from = null, tw = 1, sel = o.sel, raf = 0;
+  const f = o.log ? Math.log10 : (v => v);
+  function draw() {
+    const W = fig.clientWidth, H = fig.clientHeight, nar = W < 520;
+    const m = { l: 54, r: nar ? 14 : 156, t: 14, b: 44 };
+    const X = i => m.l + (W - m.l - m.r) * i / (N - 1);
+    const [y0, y1] = o.y;
+    const Y = v => m.t + (H - m.t - m.b) * (1 - (f(v) - f(y0)) / (f(y1) - f(y0)));
+    let h = '';
+    for (const t of o.ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="#e1e5ea"/><text x="${m.l - 8}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end" class="tk">${o.tfmt(t)}</text>`;
+    o.x.forEach((lab, i) => { h += `<text x="${X(i).toFixed(1)}" y="${H - m.b + 20}" text-anchor="middle" class="tk">${lab}</text>`; });
+    h += `<text x="${((m.l + W - m.r) / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="ax">${o.xt}</text>`;
+    h += `<text transform="translate(14 ${((m.t + H - m.b) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="ax">${o.yt}</text>`;
+    h += `<rect x="${(X(sel) - 16).toFixed(1)}" y="${m.t}" width="32" height="${H - m.t - m.b}" rx="6" fill="#2f5fb3" fill-opacity=".07"/>`;
+    for (const [k, name, c, dash] of o.series) {
+      const v = data[k].map((y, i) => (from ? lerp(from[k][i], y, tw) : y));
+      h += `<path d="${v.map((y, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="7 5"' : ''}/>`;
+      v.forEach((y, i) => { h += `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${i === sel ? 6 : 4}" fill="${i === sel ? c : '#fff'}" stroke="${c}" stroke-width="2"/>`; });
+      if (!nar) h += `<text x="${W - m.r + 12}" y="${(Y(v[N - 1]) + 4).toFixed(1)}" class="sl" style="fill:${c}">${name}</text>`;
+    }
+    svg.innerHTML = h;
+    svg._X = X;
+  }
+  const near = e => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
+    let best = 0;
+    for (let i = 1; i < N; i++) if (Math.abs(svg._X(i) - x) < Math.abs(svg._X(best) - x)) best = i;
+    return best;
   };
-  let set = 'avg', raf = 0;
-  const btn = $$('[data-r]', $('#race-stage'));
-  const build = () => {
-    el.innerHTML = RD[set].map(([n, , o]) => `<span class="nm">${n}</span><span class="tr" style="--rc:${o ? '#2f5fb3' : '#b4bcc7'}"><i></i></span><span class="t"></span>`).join('');
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const i = near(e); if (i !== sel) o.onSel(i); } });
+  svg.addEventListener('click', e => o.onSel(near(e)));
+  const roChart = new ResizeObserver(draw);
+  roChart.observe(fig);
+  return {
+    setSel(i) { sel = i; draw(); },
+    setData(d) {
+      cancelAnimationFrame(raf);
+      const cur = {};
+      for (const k in data) cur[k] = data[k].map((y, i) => (from ? lerp(from[k][i], y, tw) : y));
+      from = cur;
+      data = d;
+      if (RM) { from = null; draw(); return; }
+      const t0 = performance.now();
+      const step = now => { tw = ease(clamp((now - t0) / 650)); draw(); if (tw < 1) raf = requestAnimationFrame(step); else from = null; };
+      tw = 0;
+      raf = requestAnimationFrame(step);
+    }
   };
-  const paint = sim => {
-    const rows = RD[set], T = Math.max(...rows.map(r => r[1])), q = rows.find(r => /Qwen/.test(r[0]))[1];
-    const bars = $$('.tr i', el), ts = $$('.t', el);
-    rows.forEach(([, v, o], i) => {
-      const s = Math.min(sim, v), done = sim >= v;
-      bars[i].style.width = (s / T * 100).toFixed(2) + '%';
-      bars[i].classList.toggle('run', !done);
-      ts[i].innerHTML = `${s.toFixed(1)} s` + (done && o ? `<em>${(q / v).toFixed(1)}× faster</em>` : '');
-    });
+}
+
+/* ---------- 8. Speed by number of layers and resolution ---------- */
+function speed() {
+  const svg = $('#sp-svg');
+  if (!svg) return;
+  /* Median seconds per design, K = 2..8. Read from Fig. S4; K = 8 at default resolution as stated in the paper. */
+  const SP = {
+    def: { wan: [5.0, 6.9, 8.9, 10.7, 12.7, 14.8, 17], ltx: [10.0, 13.3, 16.3, 19.5, 23.0, 26.7, 30], qwen: [41.3, 54.5, 67.3, 83.2, 100.5, 117.4, 121] },
+    mp1: { wan: [5.9, 8.0, 10.3, 12.6, 15.0, 17.3, 20.2], ltx: [11.2, 14.6, 18.7, 22.4, 26.4, 30.9, 35.3], qwen: [141, 195, 262, 330, 413, 499, 602] }
   };
-  const run = () => {
-    cancelAnimationFrame(raf);
-    const T = Math.max(...RD[set].map(r => r[1]));
-    if (RM) { paint(T); return; }
-    const t0 = performance.now(), D = T * 100;
-    const f = now => { const sim = Math.min(T, (now - t0) / D * T); paint(sim); if (sim < T) raf = requestAnimationFrame(f); };
-    raf = requestAnimationFrame(f);
+  const SER = [['qwen', 'Qwen-Image-Layered', '#8a94a3', 1], ['ltx', 'Ours, LTX-2.5', '#6b93d6', 0], ['wan', 'Ours, Wan2.2', '#2f5fb3', 0]];
+  const sl = $('#sp-k'), kv = $('#sp-kv'), rd = $('#sp-read'), btn = $$('[data-res]');
+  let res = 'def';
+  const fmt = v => (v < 100 ? v.toFixed(1) : String(Math.round(v)));
+  const ch = lineChart({
+    svg, fig: $('#sp-fig'), x: [2, 3, 4, 5, 6, 7, 8], y: [3, 900], log: true, ticks: [3, 10, 30, 100, 300], tfmt: t => t,
+    xt: 'number of layers K', yt: 'seconds per design', series: SER, data: SP.def, sel: 3,
+    onSel: i => { sl.value = i + 2; read(); }
+  });
+  function read() {
+    const i = +sl.value - 2, d = SP[res], exact = res === 'def' && i === 6;
+    kv.textContent = sl.value;
+    ch.setSel(i);
+    rd.innerHTML = `<div class="rk">K = ${i + 2} layers, ${res === 'def' ? 'default resolution' : 'all at 1 MP'}</div>` +
+      SER.slice().reverse().map(([k, n, c]) => `<div class="rr"><i style="background:${c}"></i><span>${n}</span><b>${exact ? '' : '≈ '}${fmt(d[k][i])} s</b></div>`).join('') +
+      `<p class="sx">Wan2.2 is <b>${(d.qwen[i] / d.wan[i]).toFixed(1)}×</b> and LTX-2.5 <b>${(d.qwen[i] / d.ltx[i]).toFixed(1)}×</b> faster than Qwen-Image-Layered.</p>`;
+  }
+  sl.addEventListener('input', read);
+  btn.forEach(b => b.addEventListener('click', () => { res = b.dataset.res; press(btn, x => x === b); ch.setData(SP[res]); read(); }));
+  read();
+}
+
+/* ---------- 9. Data efficiency ---------- */
+function dataEff() {
+  const svg = $('#de-svg');
+  if (!svg) return;
+  /* Crello, Wan2.2, reduced budget. 100 and 1K values for IoU@0 and IoU@5 are stated in the paper; others read from Fig. 8a. */
+  const X = ['100', '1K', '5K', '10K', '19.3K'], FULL = ['100', '1,000', '5,000', '10,000', '19.3K (all)'];
+  const D = { i5: [0.886, 0.904, 0.904, 0.903, 0.900], i0: [0.743, 0.809, 0.811, 0.808, 0.802], k5: [0.607, 0.690, 0.692, 0.684, 0.680] };
+  const SER = [['i5', 'IoU@5', '#9db5df', 0], ['i0', 'IoU@0', '#2f5fb3', 0], ['k5', 'IoU@0, K ≥ 5', '#8a94a3', 0]];
+  const box = $('#de-btns'), rd = $('#de-read');
+  box.innerHTML = X.map((x, i) => `<button type="button" class="sbtn" aria-pressed="${i === 1}">${x}</button>`).join('');
+  const btn = $$('button', box);
+  const NOTE = [
+    'Even 100 designs give a usable model.',
+    'About 5% of the data, already at full-data accuracy.',
+    'More data adds almost nothing.',
+    'More data adds almost nothing.',
+    'The full public Crello training set.'
+  ];
+  const ch = lineChart({
+    svg, fig: $('#de-fig'), x: X, y: [0.55, 0.95], log: false, ticks: [0.6, 0.7, 0.8, 0.9], tfmt: t => t.toFixed(1),
+    xt: 'training designs', yt: 'alpha IoU', series: SER, data: D, sel: 1, onSel: i => pick(i)
+  });
+  function pick(i) {
+    press(btn, b => b === btn[i]);
+    ch.setSel(i);
+    rd.innerHTML = `<div class="rk">${FULL[i]} training designs</div>` +
+      SER.map(([k, n, c]) => `<div class="rr"><i style="background:${c}"></i><span>${n}</span><b>${(k !== 'k5' && i < 2) ? '' : '≈ '}${D[k][i].toFixed(3)}</b></div>`).join('') +
+      `<p class="sx">${NOTE[i]}</p>`;
+  }
+  btn.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+  pick(1);
+}
+
+/* ---------- tab groups ---------- */
+function tabs(rootSel, key, paneSel, subSel) {
+  const root = $(rootSel);
+  if (!root) return;
+  const btns = $$('button[data-' + key + ']', root), panes = $$(paneSel, root), sub = $(subSel);
+  const pk = p => p.dataset[key] ?? p.dataset.cv;
+  const show = v => {
+    press(btns, b => b.dataset[key] === v);
+    panes.forEach(p => { p.hidden = pk(p) !== v; if (!p.hidden && sub) sub.textContent = p.dataset.sub || ''; });
   };
-  btn.forEach(b => b.addEventListener('click', () => { set = b.dataset.r; press(btn, x => x === b); build(); run(); }));
-  $('#race-run').addEventListener('click', run);
-  build();
-  paint(Math.max(...RD[set].map(r => r[1])));
-  if (!RM) { let once = false; const io = onView(el, v => { if (v && !once) { once = true; io.disconnect(); run(); } }, 0.6); }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset[key])));
+  show(btns[0].dataset[key]);
 }
 
 /* ---------- data-scale squares ---------- */
@@ -606,5 +699,6 @@ function dataScale() {
 }
 
 const run = f => { try { f(); } catch (e) { console.error(e); } };
-[hero, editor, probe, method, matting, priorOurs, cards, viewers, race, dataScale].forEach(run);
+[hero, editor, probe, method, matting, priorOurs, cards, viewers, speed, dataEff, dataScale,
+  () => tabs('#qual', 'q', '.qpane', '#qual-sub'), () => tabs('#dom', 'd', '.dpane', '#dom-sub')].forEach(run);
 })();

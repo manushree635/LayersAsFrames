@@ -60,7 +60,7 @@
   </defs>
 </svg>
 
-<header class="hero">
+<header class="hero" id="top">
   <div class="container">
     <h1 class="title">LayersAsFrames: Image Layer Decomposition<br>as Video Generation</h1>
     <div class="authors">
@@ -82,6 +82,10 @@
     </div>
   </div>
 </header>
+
+<nav class="topnav" aria-label="Page sections">
+  <a href="#top">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#domains">New domains</a><a href="#beyond">Beyond designs</a><a href="#bibtex">BibTeX</a>
+</nav>
 
 <!-- 1. Layers <-> frames -->
 <section class="container">
@@ -263,17 +267,21 @@
 
 <!-- 6. Results -->
 <section class="container" id="results">
-  <h2>Best results on Crello, LICA and PrismLayersPro</h2>
-  <div class="cards" id="cards">
-    <button type="button" class="card" data-cell="5"><div class="k">Crello</div><div class="v" data-to="52.6" data-dp="1" data-suf="%">52.6%</div><div class="d">lower RGB L1 than LayerD, the lowest of all methods</div><div class="vs">0.036 vs 0.076 LayerD</div></button>
-    <button type="button" class="card" data-cell="9"><div class="k">LICA, zero-shot</div><div class="v" data-to="5.5" data-dp="1" data-pre="+">+5.5</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.755 vs 0.700 LayerD</div></button>
-    <button type="button" class="card" data-cell="15"><div class="k">PrismLayersPro, zero-shot</div><div class="v" data-to="4.7" data-dp="1" data-pre="+">+4.7</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.742 vs 0.695 Stable-Layers</div></button>
-    <button type="button" class="card" data-cell="4"><div class="k">Crello</div><div class="v" data-to="0.936" data-dp="3">0.936</div><div class="d">IoU@5, the best of all methods</div><div class="vs">0.936 vs 0.931 LiWi<sup>†</sup></div></button>
-  </div>
-  <p class="tcap" style="text-align:center">Click a card to find it in the table. All numbers are for LayersAsFrames with LTX-2.5.</p>
+  <h2>Results</h2>
+  <nav class="subnav" aria-label="Results sections">
+    <a href="#r-bench"><span>1</span>Benchmarks</a><a href="#r-qual"><span>2</span>Qualitative</a><a href="#r-speed"><span>3</span>Speed</a><a href="#r-data"><span>4</span>1,000 designs</a><a href="#r-abl"><span>5</span>Ablations</a>
+  </nav>
 
-  <div class="scroll gap-top">
-    <table class="tbl big" id="t3"><thead><tr><th rowspan="3" class="l">Method</th><th rowspan="3">Size</th><th rowspan="3">Prop.</th><th colspan="6" class="ds">Crello</th><th colspan="6" class="ds">LICA (zero-shot)</th><th colspan="6" class="ds">PrismLayersPro (zero-shot)</th></tr><tr><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th></tr><tr><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th></tr></thead><tbody><tr class="grp"><td colspan="21">Iterative, Crello-trained</td></tr>
+  <div class="rsec" id="r-bench">
+    <h3 class="rh"><span>1</span>Best results on Crello, LICA and PrismLayersPro</h3>
+    <div class="cards" id="cards">
+      <button type="button" class="card" data-cell="5"><div class="k">Crello</div><div class="v" data-to="52.6" data-dp="1" data-suf="%">52.6%</div><div class="d">lower RGB L1 than LayerD, the lowest of all methods</div><div class="vs">0.036 vs 0.076 LayerD</div></button>
+      <button type="button" class="card" data-cell="9"><div class="k">LICA, zero-shot</div><div class="v" data-to="5.5" data-dp="1" data-pre="+">+5.5</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.755 vs 0.700 LayerD</div></button>
+      <button type="button" class="card" data-cell="15"><div class="k">PrismLayersPro, zero-shot</div><div class="v" data-to="4.7" data-dp="1" data-pre="+">+4.7</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.742 vs 0.695 Stable-Layers</div></button>
+      <button type="button" class="card" data-cell="4"><div class="k">Crello</div><div class="v" data-to="0.936" data-dp="3">0.936</div><div class="d">IoU@5, the best of all methods</div><div class="vs">0.936 vs 0.931 LiWi<sup>†</sup></div></button>
+    </div>
+    <p class="tcap">Click a card to find it in the table. Numbers are for LayersAsFrames with LTX-2.5.</p>
+    <div class="scroll gap-sm"><table class="tbl big" id="t3"><thead><tr><th rowspan="3" class="l">Method</th><th rowspan="3">Size</th><th rowspan="3">Prop.</th><th colspan="6" class="ds">Crello</th><th colspan="6" class="ds">LICA (zero-shot)</th><th colspan="6" class="ds">PrismLayersPro (zero-shot)</th></tr><tr><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th></tr><tr><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th></tr></thead><tbody><tr class="grp"><td colspan="21">Iterative, Crello-trained</td></tr>
 <tr><td class="l">LayerD [46]</td><td>0.27B</td><td>✗</td><td>0.771</td><td>0.907</td><td>0.076</td><td>0.040</td><td class="b">34.5</td><td class="b">0.985</td><td>0.700</td><td>0.878</td><td>0.081</td><td>0.045</td><td class="b">36.5</td><td class="b">0.992</td><td>0.645</td><td>0.879</td><td>0.054</td><td class="b">0.030</td><td class="b">37.2</td><td class="b">0.991</td></tr>
 <tr class="grp"><td colspan="21">One pass, zero-shot</td></tr>
 <tr><td class="l">Qwen-Image-Layered [61]</td><td>20.6B</td><td>✓</td><td>0.710</td><td>0.863</td><td>0.104</td><td>0.055</td><td>27.2</td><td>0.885</td><td>0.591</td><td>0.811</td><td>0.131</td><td>0.066</td><td>27.8</td><td>0.931</td><td>0.691</td><td>0.869</td><td>0.064</td><td>0.042</td><td class="u">29.4</td><td>0.931</td></tr>
@@ -282,100 +290,150 @@
 <tr><td class="l">Qwen-Image-Layered<sup>†</sup> [61]</td><td>20.6B</td><td>✓</td><td>0.871</td><td>0.916</td><td>0.059</td><td>0.036</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
 <tr><td class="l">LiWi<sup>†</sup> [16]</td><td>20.6B</td><td>✓</td><td class="b">0.882</td><td class="u">0.931</td><td>0.051</td><td>0.032</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
 <tr class=ours><td class="l">Ours (Wan2.2)</td><td>5.7B</td><td>✗</td><td>0.850</td><td>0.927</td><td class="u">0.041</td><td class="u">0.028</td><td class="u">28.7</td><td class="u">0.911</td><td class="u">0.742</td><td class="u">0.884</td><td class="u">0.070</td><td class="u">0.037</td><td class="u">30.2</td><td class="u">0.960</td><td class="u">0.729</td><td class="u">0.901</td><td class="b">0.048</td><td>0.033</td><td>29.2</td><td>0.935</td></tr>
-<tr class=ours><td class="l">Ours (LTX-2.5)</td><td>21.7B</td><td>✗</td><td class="u">0.874</td><td class="b">0.936</td><td class="b">0.036</td><td class="b">0.025</td><td>28.6</td><td>0.898</td><td class="b">0.755</td><td class="b">0.885</td><td class="b">0.066</td><td class="b">0.036</td><td>29.8</td><td>0.957</td><td class="b">0.742</td><td class="b">0.905</td><td class="b">0.048</td><td class="u">0.032</td><td class="u">29.4</td><td class="u">0.941</td></tr></tbody></table>
+<tr class=ours><td class="l">Ours (LTX-2.5)</td><td>21.7B</td><td>✗</td><td class="u">0.874</td><td class="b">0.936</td><td class="b">0.036</td><td class="b">0.025</td><td>28.6</td><td>0.898</td><td class="b">0.755</td><td class="b">0.885</td><td class="b">0.066</td><td class="b">0.036</td><td>29.8</td><td>0.957</td><td class="b">0.742</td><td class="b">0.905</td><td class="b">0.048</td><td class="u">0.032</td><td class="u">29.4</td><td class="u">0.941</td></tr></tbody></table></div>
+    <p class="tcap">IoU and L1 follow LayerD's protocol at 0 and up to 5 merges; PSNR and SSIM compare the recomposited layers with the input. Size: denoiser and VAE parameters. Prop.: trained on non-public layered data. <sup>∗</sup>Fine-tuned from Qwen-Image-Layered without layer annotations. <sup>†</sup>Published numbers; no public weights. Best in <b>bold</b>, second <u>underlined</u>.</p>
   </div>
-  <p class="tcap">IoU and L1 follow LayerD's protocol at 0 and up to 5 merges; PSNR and SSIM compare the recomposited layers with the input. Size: denoiser and VAE parameters. Prop.: trained on non-public layered data. <sup>∗</sup>Fine-tuned from Qwen-Image-Layered without layer annotations. <sup>†</sup>Published numbers; no public weights. Best in <b>bold</b>, second <u>underlined</u>.</p>
 
-  <div class="stage gap-top" data-cv="lica">
-    <div class="stage-head"><h3 class="stage-title">Designs never seen in training</h3><p class="stage-sub">Zero-shot on LICA. Pick a method to see its four layers.</p></div>
+  <div class="rsec" id="r-qual">
+    <h3 class="rh"><span>2</span>Every element lands in the right layer</h3>
+    <div class="stage" id="qual">
+      <div class="stage-head">
+        <p class="stage-sub" id="qual-sub" aria-live="polite"></p>
+        <div class="seg" role="group" aria-label="Example">
+          <button type="button" class="sbtn" data-q="lica" aria-pressed="true">LICA, zero-shot</button>
+          <button type="button" class="sbtn" data-q="crello" aria-pressed="false">Crello</button>
+          <button type="button" class="sbtn" data-q="art" aria-pressed="false">Painting, zero-shot</button>
+        </div>
+      </div>
+      <div class="qpane" data-cv="lica" data-sub="A design never seen in training. Pick a method to see its four layers."></div>
+      <div class="qpane" data-cv="crello" data-sub="Five layers. Qwen-Image-Layered merges elements and misorders layers." hidden></div>
+      <div class="qpane" data-cv="art" data-sub="Trained only on designs, LayersAsFrames separates the girl, the meadow and the background." hidden></div>
+    </div>
   </div>
-  <div class="stage stage-gap" data-cv="crello">
-    <div class="stage-head"><h3 class="stage-title">Five layers on Crello</h3><p class="stage-sub">Qwen-Image-Layered merges elements and misorders layers.</p></div>
-  </div>
-</section>
 
-<!-- 7. Efficiency -->
-<section class="container">
-  <h2>Far less data, far less time</h2>
-  <div class="stage" id="race-stage">
-    <div class="stage-head">
-      <h3 class="stage-title">Time per design on one H200</h3>
-      <div class="seg" role="group" aria-label="Layer count">
-        <button type="button" class="sbtn" data-r="avg" aria-pressed="true">Average</button>
-        <button type="button" class="sbtn" data-r="k8" aria-pressed="false">8 layers</button>
+  <div class="rsec" id="r-speed">
+    <h3 class="rh"><span>3</span>4.2–7.8× faster, 13.9–25.5× at matched resolution</h3>
+    <div class="stage">
+      <div class="stage-head">
+        <h4 class="stage-title">Seconds per design, by number of layers</h4>
+        <div class="seg" role="group" aria-label="Resolution">
+          <button type="button" class="sbtn" data-res="def" aria-pressed="true">Default resolution</button>
+          <button type="button" class="sbtn" data-res="mp1" aria-pressed="false">Matched 1 MP</button>
+        </div>
+      </div>
+      <div class="chart2">
+        <div class="fig" id="sp-fig"><svg id="sp-svg" role="img" aria-label="Line chart of median seconds per design against number of layers, log scale"></svg></div>
+        <div class="side">
+          <label class="rng" for="sp-k"><span>Layers K</span><input type="range" id="sp-k" min="2" max="8" step="1" value="5"><b id="sp-kv">5</b></label>
+          <div class="read" id="sp-read" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="note">Median seconds per design on one H200 GPU. Default resolution is 0.9 MP for ours and 0.4 MP for Qwen-Image-Layered. Values are read from Fig. S4 of the supplementary; the K = 8 values at default resolution are stated in the paper.</p>
+    </div>
+    <div class="kv gap-top">
+      <div class="kvi"><b>8.0 s and 14.9 s</b><span>Wan2.2 and LTX-2.5 at default resolution, vs 62.1 s for Qwen-Image-Layered and 59.6 s for Stable-Layers</span></div>
+      <div class="kvi"><b>9.2 s and 16.9 s</b><span>at a matched 1 MP, vs 234.5 s: 25.5× and 13.9× faster</span></div>
+      <div class="kvi"><b>17 s and 30 s</b><span>at 8 layers, vs 121 s for Qwen-Image-Layered</span></div>
+      <div class="kvi"><b>33.0 and 46.8 GiB</b><span>average GPU memory, vs 61.9 GiB</span></div>
+    </div>
+    <h4 class="h4 gap-top">Resolution barely moves accuracy, but widens the speed gap</h4>
+    <div class="scroll"><table class="tbl wide"><thead><tr><th class="l">Method</th><th class="l">Resolution</th><th>IoU@0 ↑</th><th>IoU@5 ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th><th>Time (s) ↓</th></tr></thead><tbody><tr><td class="l">Qwen-Image-Layered</td><td class="l">0.4 MP (default)</td><td>0.591</td><td>0.811</td><td>0.131</td><td>0.066</td><td>62.1</td></tr><tr><td class="l">Qwen-Image-Layered</td><td class="l">1 MP</td><td>0.605</td><td>0.830</td><td>0.137</td><td>0.061</td><td>234.5</td></tr><tr class=ours><td class="l">Ours (Wan2.2)</td><td class="l">0.9 MP (default)</td><td>0.742</td><td>0.884</td><td>0.070</td><td>0.037</td><td class="b">8.0</td></tr><tr class=ours><td class="l">Ours (Wan2.2)</td><td class="l">1 MP</td><td>0.744</td><td>0.885</td><td>0.071</td><td>0.038</td><td>9.2</td></tr><tr class=ours><td class="l">Ours (LTX-2.5)</td><td class="l">0.9 MP (default)</td><td>0.755</td><td>0.885</td><td class="b">0.066</td><td>0.036</td><td>14.9</td></tr><tr class=ours><td class="l">Ours (LTX-2.5)</td><td class="l">1 MP</td><td class="b">0.766</td><td class="b">0.890</td><td>0.067</td><td class="b">0.035</td><td>16.9</td></tr></tbody></table></div>
+    <p class="tcap">LICA, zero-shot. Time is the median seconds per design. At 1 MP, Qwen-Image-Layered gains 1.3 IoU@0 points but takes 234.5 s per design. Best in bold.</p>
+  </div>
+
+  <div class="rsec" id="r-data">
+    <h3 class="rh"><span>4</span>1,000 designs already match the full training set</h3>
+    <div class="stage">
+      <div class="stage-head">
+        <h4 class="stage-title">Crello IoU by number of training designs</h4>
+        <div class="seg" role="group" aria-label="Training designs" id="de-btns"></div>
+      </div>
+      <div class="chart2">
+        <div class="fig" id="de-fig"><svg id="de-svg" role="img" aria-label="Line chart of IoU against number of training designs"></svg></div>
+        <div class="side"><div class="read" id="de-read" aria-live="polite"></div></div>
+      </div>
+      <p class="note">Wan2.2 on Crello under a reduced budget (15K steps, no augmentation), so absolute numbers are below the main table. Values for 100 and 1,000 designs are stated in the paper; the others are read from Fig. 8a.</p>
+    </div>
+    <div class="stage stage-gap">
+      <div class="dv">
+        <div class="dv-sq" aria-hidden="true">
+          <div class="a"></div><div class="b"></div><div class="c"></div>
+          <span style="right:8px;top:8px">MRT · 10M+ layered samples</span>
+          <span class="lb">PixelART · 4M</span>
+          <span class="lc">← ours</span>
+        </div>
+        <div>
+          <div class="dv-k">19.3K</div>
+          <p class="lead2" style="color:var(--s-ink)">public Crello designs, drawn to scale against the layered corpora of prior one-pass methods.</p>
+          <p>The same small-data regime carries over to new domains: 1,000 in-domain images are enough (see below).</p>
+        </div>
       </div>
     </div>
-    <div class="race" id="race"></div>
-    <div class="ctrls"><button type="button" class="sbtn on" id="race-run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Race</button><span class="note" style="margin:0">Replayed 10× faster. Memory: 33.0 GiB (Wan2.2) and 46.8 GiB (LTX-2.5) vs 61.9 GiB.</span></div>
   </div>
-  <div class="stage stage-gap">
-    <div class="dv">
-      <div class="dv-sq" aria-hidden="true">
-        <div class="a"></div><div class="b"></div><div class="c"></div>
-        <span style="right:8px;top:8px">MRT · 10M+ layered samples</span>
-        <span class="lb">PixelART · 4M</span>
-        <span class="lc">← ours</span>
-      </div>
+
+  <div class="rsec" id="r-abl">
+    <h3 class="rh"><span>5</span>Both training choices help, most on complex designs</h3>
+    <div class="cols even">
+      <figure>
+        <img src="static/images/early.webp" width="1061" height="396" loading="lazy" alt="Predicted clean layers at several denoising steps.">
+        <figcaption><b>Layer structure is assigned early in denoising.</b> By step 1 (σ ≥ 0.986) the main elements already sit in their layers, so training samples high noise levels more often.</figcaption>
+      </figure>
       <div>
-        <div class="dv-k">19.3K</div>
-        <p class="lead2" style="color:var(--s-ink)">public designs, drawn to scale against the layered corpora of prior work.</p>
-        <p>With just 1,000 designs (about 5%), LayersAsFrames reaches 0.809 IoU@0, close to full-data training. Even 100 designs give 0.743.</p>
+        <div class="scroll"><table class="tbl"><thead><tr><th class=l>HN</th><th class=l>CG</th><th>IoU@0 ↑</th><th>IoU@0 (K≥5) ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr><td class="l">✗</td><td class="l">✗</td><td>0.730</td><td>0.552</td><td>0.133</td><td>0.060</td></tr><tr><td class="l">✗</td><td class="l">✓</td><td>0.751</td><td>0.587</td><td>0.122</td><td class="u">0.052</td></tr><tr><td class="l">✓</td><td class="l">✗</td><td class="u">0.766</td><td class="b">0.606</td><td class="u">0.116</td><td>0.054</td></tr><tr class=ours><td class="l">✓</td><td class="l">✓</td><td class="b">0.774</td><td class="u">0.592</td><td class="b">0.110</td><td class="b">0.051</td></tr></tbody></table></div>
+        <p class="tcap">Crello, Wan2.2, reduced budget. HN: high-noise sampling. CG: composite guidance. High-noise sampling lifts IoU@0 on designs with K ≥ 5 from 0.552 to 0.606.</p>
       </div>
-    </div>
-  </div>
-  <div class="cols even gap-top">
-    <figure>
-      <img src="static/images/efficiency.webp" width="1185" height="530" loading="lazy" alt="IoU versus training set size, and inference time versus number of layers.">
-      <figcaption><b>Data-efficient and fast.</b> (a) IoU on Crello versus training designs under a reduced budget. (b) Time per design versus K: the gap to Qwen-Image-Layered widens with K.</figcaption>
-    </figure>
-    <figure>
-      <img src="static/images/perk.webp" width="1185" height="470" loading="lazy" alt="IoU@0 per layer count on Crello and LICA.">
-      <figcaption><b>IoU@0 per layer count K.</b> Baselines drop sharply beyond K = 2, while LayersAsFrames degrades gradually; LTX-2.5 leads at every K.</figcaption>
-    </figure>
-  </div>
-  <div class="cols even gap-top">
-    <figure>
-      <img src="static/images/early.webp" width="1061" height="396" loading="lazy" alt="Predicted clean layers at several denoising steps.">
-      <figcaption><b>Layer structure is assigned early in denoising.</b> By step 1 (σ ≥ 0.986) major elements already sit in their layers, so training samples high noise levels more often.</figcaption>
-    </figure>
-    <div>
-      <div class="scroll"><table class="tbl"><thead><tr><th class=l>HN</th><th class=l>CG</th><th>IoU@0 ↑</th><th>IoU@0 (K≥5) ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr><td class="l">✗</td><td class="l">✗</td><td>0.730</td><td>0.552</td><td>0.133</td><td>0.060</td></tr><tr><td class="l">✗</td><td class="l">✓</td><td>0.751</td><td>0.587</td><td>0.122</td><td class="u">0.052</td></tr><tr><td class="l">✓</td><td class="l">✗</td><td class="u">0.766</td><td class="b">0.606</td><td class="u">0.116</td><td>0.054</td></tr><tr class=ours><td class="l">✓</td><td class="l">✓</td><td class="b">0.774</td><td class="u">0.592</td><td class="b">0.110</td><td class="b">0.051</td></tr></tbody></table></div>
-      <p class="tcap">Ablation on Crello (Wan2.2, reduced budget). HN: high-noise sampling. CG: composite guidance.</p>
     </div>
   </div>
 </section>
 
-<!-- 8. Generality -->
-<section class="container">
-  <h2>One recipe, two video models, beyond designs</h2>
+<!-- 7. New domains -->
+<section class="container" id="domains">
+  <h2>Extending to new domains</h2>
+  <p class="lead-c">Trained only on graphic designs, LayersAsFrames adapts to natural images with <b>1,000 in-domain images</b> and 2,500 fine-tuning steps, with no change to the architecture or the clip layout.</p>
+  <div class="cards three">
+    <div class="card static"><div class="k">MuLAn, natural images (COCO)</div><div class="v">+2.2</div><div class="d">IoU@0 over Qwen-Image-Layered + LoRA (0.807 vs 0.785), with 20.2% lower RGB L1</div></div>
+    <div class="card static"><div class="k">DreamLayer, generated scenes</div><div class="v">0.972</div><div class="d">IoU@5, on par with Qwen-Image-Layered + LoRA (0.969); IoU@0 within 1.5 points</div></div>
+    <div class="card static"><div class="k">Fine-tuning cost</div><div class="v">≈5×</div><div class="d">cheaper: about 5 hours on one GPU, vs about 26 hours for Qwen-Image-Layered</div></div>
+  </div>
+  <div class="cols dom gap-top">
+    <div>
+      <div class="scroll"><table class="tbl compact"><thead><tr><th class="l">Method</th><th>IoU@0 ↑</th><th>IoU@5 ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr class="grp"><td colspan="5">DreamLayer, generated natural scenes</td></tr><tr><td class="l">Qwen-Image-Layered + LoRA</td><td class="b">0.934</td><td>0.969</td><td class="b">0.011</td><td class="b">0.010</td></tr><tr class=ours><td class="l">Ours (Wan2.2)</td><td>0.918</td><td class="b">0.972</td><td class="b">0.011</td><td class="b">0.010</td></tr><tr class="grp"><td colspan="5">MuLAn, natural images (COCO)</td></tr><tr><td class="l">Qwen-Image-Layered + LoRA</td><td>0.785</td><td>0.915</td><td>0.034</td><td>0.023</td></tr><tr class=ours><td class="l">Ours (Wan2.2)</td><td class="b">0.807</td><td class="b">0.939</td><td class="b">0.027</td><td class="b">0.021</td></tr></tbody></table></div>
+      <p class="tcap">Both models are fine-tuned for 2,500 steps at batch size 16 on the same 1,000 images. DreamLayer is tested on 1,000 held-out images and MuLAn on 658 COCO val2017 images. Qwen-Image-Layered is pretrained on large-scale proprietary layered data; LayersAsFrames had seen only 19.3K Crello designs. Best in bold.</p>
+    </div>
+    <div class="stage" id="dom">
+      <div class="stage-head">
+        <p class="stage-sub" id="dom-sub" aria-live="polite"></p>
+        <div class="seg" role="group" aria-label="Domain">
+          <button type="button" class="sbtn" data-d="dl" aria-pressed="true">DreamLayer</button>
+          <button type="button" class="sbtn" data-d="mu" aria-pressed="false">MuLAn</button>
+        </div>
+      </div>
+      <figure class="dpane" data-d="dl" data-sub="Each object and the background come out as separate layers."><img src="static/images/natural.webp" width="1168" height="1542" loading="lazy" alt="DreamLayer scenes decomposed into object layers, next to the ground truth."></figure>
+      <figure class="dpane" data-d="mu" data-sub="People and objects get their own layers, and the background behind them is completed." hidden><img src="static/images/mulan.webp" width="1168" height="1510" loading="lazy" alt="MuLAn COCO images decomposed into person and object layers."></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Beyond designs -->
+<section class="container" id="beyond">
+  <h2>Beyond designs</h2>
   <div class="cards">
     <div class="card static"><div class="k">Two video models</div><div class="v">5.7B and 21.7B</div><div class="d">Wan2.2 and LTX-2.5 with one recipe. Both beat every baseline zero-shot.</div></div>
-    <div class="card static"><div class="k">Beyond designs</div><div class="v">24.21 dB</div><div class="d">best PSNR for textile color separation, fine-tuned on only 150 artworks.</div></div>
-  </div>
-  <div class="stage gap-top" data-cv="art">
-    <div class="stage-head"><h3 class="stage-title">Trained on designs, works on paintings</h3><p class="stage-sub">Zero-shot on a painting: the girl, the meadow and the background come apart.</p></div>
+    <div class="card static"><div class="k">Textile color separation</div><div class="v">24.21 dB</div><div class="d">best PSNR of all methods, fine-tuned on only 150 artworks</div></div>
   </div>
   <div class="cols even gap-top">
     <figure>
       <img src="static/images/poster.webp" width="1210" height="1248" loading="lazy" alt="Zero-shot decomposition of two vintage posters.">
       <figcaption><b>Real-world posters, zero-shot.</b> Qwen-Image-Layered keeps almost the whole poster in one layer; LayersAsFrames separates the figure, the lettering and the background.</figcaption>
     </figure>
-    <figure>
-      <img src="static/images/natural.webp" width="1168" height="1542" loading="lazy" alt="Decomposition of generated natural scenes from DreamLayer.">
-      <figcaption><b>Natural scenes from DreamLayer</b>, after 2,500 further fine-tuning steps of the Wan2.2 model.</figcaption>
-    </figure>
-  </div>
-  <div class="cols even gap-top">
     <div>
-      <h3>Textile color separation</h3>
-      <p class="text">The same setup splits an artwork into <i>K</i> ink layers. A rank-32 LoRA trained on 150 artworks gets the best L1 and PSNR on 100 held-out pieces, +4.08 dB over Qwen-Image-Layered fine-tuned on the same data.</p>
-      <div class="scroll"><table class="tbl"><thead><tr><th class=l>Method</th><th>L1 ↓</th><th>PSNR ↑</th><th>SSIM ↑</th></tr></thead><tbody><tr><td class="l">FSCS [1]</td><td>0.0597</td><td>22.42</td><td>0.726</td></tr><tr><td class="l">Tan et al. [47]</td><td class="u">0.0588</td><td class="u">22.73</td><td class="b">0.773</td></tr><tr><td class="l">Pigmento [48]</td><td>0.0641</td><td>21.17</td><td>0.725</td></tr><tr><td class="l">Aksoy et al. [2]</td><td>0.0743</td><td>20.59</td><td>0.690</td></tr><tr><td class="l">Qwen-Image-Layered [61] + LoRA</td><td>0.0803</td><td>20.13</td><td>0.705</td></tr><tr class=ours><td class="l">LayersAsFrames (Wan2.2)</td><td class="b">0.0554</td><td class="b">24.21</td><td class="u">0.756</td></tr></tbody></table></div>
-      <p class="tcap">Per-layer metrics against pseudo-ground truth.</p>
+      <figure>
+        <img src="static/images/textile.webp" width="1035" height="754" loading="lazy" alt="Textile artwork separated into four ink layers.">
+        <figcaption><b>Textile color separation.</b> A held-out textile split into four ink layers, with the reconstruction and a recoloring.</figcaption>
+      </figure>
+      <div class="scroll gap-sm"><table class="tbl"><thead><tr><th class=l>Method</th><th>L1 ↓</th><th>PSNR ↑</th><th>SSIM ↑</th></tr></thead><tbody><tr><td class="l">FSCS [1]</td><td>0.0597</td><td>22.42</td><td>0.726</td></tr><tr><td class="l">Tan et al. [47]</td><td class="u">0.0588</td><td class="u">22.73</td><td class="b">0.773</td></tr><tr><td class="l">Pigmento [48]</td><td>0.0641</td><td>21.17</td><td>0.725</td></tr><tr><td class="l">Aksoy et al. [2]</td><td>0.0743</td><td>20.59</td><td>0.690</td></tr><tr><td class="l">Qwen-Image-Layered [61] + LoRA</td><td>0.0803</td><td>20.13</td><td>0.705</td></tr><tr class=ours><td class="l">LayersAsFrames (Wan2.2)</td><td class="b">0.0554</td><td class="b">24.21</td><td class="u">0.756</td></tr></tbody></table></div>
+      <p class="tcap">Rank-32 LoRA trained on 150 artworks; per-layer metrics on 100 held-out artworks against pseudo-ground truth.</p>
     </div>
-    <figure>
-      <img src="static/images/textile.webp" width="1035" height="754" loading="lazy" alt="Textile artwork separated into four ink layers.">
-      <figcaption>A held-out textile decomposed into four ink layers, with the reconstruction and a recoloring.</figcaption>
-    </figure>
   </div>
 </section>
 
