@@ -7,13 +7,58 @@
 <meta name="description" content="LayersAsFrames casts image layer decomposition as image-to-video generation, repurposing a pretrained video diffusion model to generate all RGBA layers of an image in one pass.">
 <meta property="og:title" content="LayersAsFrames: Image Layer Decomposition as Video Generation">
 <meta property="og:description" content="Image layer decomposition as image-to-video generation, with a frozen video VAE and LoRA fine-tuning on 19.3K public designs.">
-<meta property="og:image" content="static/images/teaser.webp">
+<meta property="og:image" content="static/images/decomp.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/style.css">
+<link rel="stylesheet" href="static/css/viz.css">
 </head>
 <body>
+
+<!-- Shared artwork: one sample poster drawn as four RGBA layers (L1 back ... L4 front) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="ck" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2a3140"/><rect width="5" height="5" fill="#3a4354"/><rect x="5" y="5" width="5" height="5" fill="#3a4354"/></pattern>
+    <pattern id="nz" width="40" height="24" patternUnits="userSpaceOnUse"></pattern>
+    <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#757575"/><stop offset="1" stop-color="#1d1d1d"/></linearGradient>
+    <clipPath id="phc"><rect x="61" y="26" width="40" height="53"/></clipPath>
+    <symbol id="L1" viewBox="0 0 160 100"><rect width="160" height="100" fill="#efe4cc"/><rect x="2.5" y="2.5" width="155" height="95" fill="none" stroke="#d6c6a2" stroke-width=".8"/></symbol>
+    <symbol id="L2" viewBox="0 0 160 100">
+      <rect x="6" y="6" width="148" height="15" fill="#151515"/>
+      <path d="M16 79 L60 30 L60 79 Z" style="fill:var(--py,#f2b234)"/>
+      <path d="M100 79 L114 25 L146 25 L132 79 Z" style="fill:var(--po,#ea6a2a)"/>
+      <rect x="6" y="82" width="148" height="12" style="fill:var(--pr,#d8412f)"/>
+    </symbol>
+    <symbol id="L3" viewBox="0 0 160 100">
+      <rect x="61" y="26" width="40" height="53" fill="url(#ph)"/>
+      <g clip-path="url(#phc)">
+        <g fill="#c4c4c4"><circle cx="69" cy="45" r="3.3"/><rect x="64.5" y="49" width="9" height="31" rx="3.5"/></g>
+        <g fill="#8a8a8a"><circle cx="77.5" cy="42" r="3.5"/><rect x="72.8" y="46.5" width="9.5" height="34" rx="3.5"/></g>
+        <g fill="#e2e2e2"><circle cx="86" cy="44" r="3.4"/><rect x="81.5" y="48.5" width="9" height="32" rx="3.5"/></g>
+        <g fill="#a3a3a3"><circle cx="94" cy="46" r="3.2"/><rect x="89.8" y="50" width="8.5" height="30" rx="3.3"/></g>
+        <g fill="#262626"><ellipse cx="69" cy="42.6" rx="3.4" ry="1.9"/><ellipse cx="77.5" cy="39.5" rx="3.6" ry="2"/><ellipse cx="86" cy="41.6" rx="3.5" ry="1.9"/><ellipse cx="94" cy="43.8" rx="3.3" ry="1.8"/></g>
+      </g>
+      <rect x="61" y="26" width="40" height="53" fill="none" stroke="#111" stroke-width="1.2"/>
+    </symbol>
+    <symbol id="L4" viewBox="0 0 160 100">
+      <text x="80" y="17.7" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="11" fill="#fff" textLength="118" lengthAdjust="spacingAndGlyphs">LAYERS AS FRAMES</text>
+      <text x="80" y="91.2" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="8.2" fill="#fff" textLength="84" lengthAdjust="spacingAndGlyphs">THIS IS <tspan fill="#ffd23f">NOT</tspan> A VIDEO</text>
+      <text transform="translate(11.6 52) rotate(-90)" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="4.4" fill="#151515">DEPTH · ORDER · 2026</text>
+      <text transform="translate(149.6 52) rotate(90)" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="4.4" fill="#151515">FRAME 0 → LAYER 1</text>
+    </symbol>
+    <symbol id="I" viewBox="0 0 160 100"><use href="#L1" width="160" height="100"/><use href="#L2" width="160" height="100"/><use href="#L3" width="160" height="100"/><use href="#L4" width="160" height="100"/></symbol>
+    <symbol id="T2" viewBox="0 0 160 100"><rect width="160" height="100" fill="url(#ck)"/><use href="#L2" width="160" height="100"/></symbol>
+    <symbol id="T3" viewBox="0 0 160 100"><rect width="160" height="100" fill="url(#ck)"/><use href="#L3" width="160" height="100"/></symbol>
+    <symbol id="T4" viewBox="0 0 160 100"><rect width="160" height="100" fill="url(#ck)"/><use href="#L4" width="160" height="100"/></symbol>
+    <symbol id="B2" viewBox="0 0 160 100"><rect width="160" height="100" fill="#000"/><use href="#L2" width="160" height="100"/></symbol>
+    <symbol id="B3" viewBox="0 0 160 100"><rect width="160" height="100" fill="#000"/><use href="#L3" width="160" height="100"/></symbol>
+    <symbol id="B4" viewBox="0 0 160 100"><rect width="160" height="100" fill="#000"/><use href="#L4" width="160" height="100"/></symbol>
+    <symbol id="W2" viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff"/><use href="#L2" width="160" height="100"/></symbol>
+    <symbol id="W3" viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff"/><use href="#L3" width="160" height="100"/></symbol>
+    <symbol id="W4" viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff"/><use href="#L4" width="160" height="100"/></symbol>
+  </defs>
+</svg>
 
 <header class="hero">
   <div class="container">
@@ -33,83 +78,202 @@
     <div class="links">
       <a class="btn" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Paper</a>
       <a class="btn" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>arXiv</a>
-      <a class="btn" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Video</a>
       <a class="btn" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.5 9.5 0 0 1 5 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.7.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="currentColor"/></svg>Code (coming soon)</a>
     </div>
   </div>
 </header>
 
+<!-- 1. Layers <-> frames -->
 <section class="container">
-  <figure class="teaser">
-    <img src="static/images/teaser.webp" width="1585" height="631" alt="LayersAsFrames maps an image's depth-ordered RGBA layers to the frames of a video clip and reuses a frozen video VAE and DiT with LoRA, instead of a custom RGBA VAE and layered DiT.">
-    <figcaption><b>LayersAsFrames</b> treats an image's layers, ordered front (L<sub>4</sub>) to back (L<sub>1</sub>), as a clip's frames in time. Instead of retrofitting an image model with a custom RGBA VAE and DiT, we fine-tune a pretrained image-to-video model with LoRA. Each layer is rendered over black and white canvases, so the frozen video VAE suffices and alpha follows from triangulation matting.</figcaption>
-  </figure>
-</section>
-
-<section class="container narrow">
-  <h2>Abstract</h2>
-  <p class="abstract" id="abstract">Image layer decomposition unlocks fine-grained editability from flattened visuals by recovering an ordered stack of editable RGBA layers. Existing generative methods achieve this by heavily retrofitting image diffusion models with dedicated RGBA autoencoders, custom layer-axis modifications, and large proprietary datasets. Instead, we uncover a simpler, more natural foundation in pretrained image-to-video (I2V) diffusion models, whose innate priors for occlusion, amodal completion, and variable-length sequence generation align directly with layer decomposition. <i>LayersAsFrames</i> reformulates layer decomposition as I2V generation, treating the input composite as the first frame and its depth-ordered layers as subsequent frames. To preserve frozen RGB video autoencoders without modification, we render each RGBA layer over black and white backgrounds, recovering color and transparency analytically without training a dedicated RGBA autoencoder. We train using LoRA on only 19.3K public Crello designs across Wan2.2 and LTX-2.5 and achieve the best IoU@5 and lowest L1 on Crello (second only to proprietary LiWi at IoU@0), outperform all baselines in zero-shot IoU@0 on LICA and PrismLayersPro, and run 4.2–7.8× faster than Qwen-Image-Layered. On textile color separation, fine-tuning on only 150 artworks outperforms prior methods in L1 and PSNR.</p>
-</section>
-
-<section class="container" id="video">
-  <h2>Video</h2>
-  <div class="video">
-    <video controls playsinline preload="metadata" poster="static/images/video_poster.jpg" width="1920" height="1080">
-      <source src="static/videos/layersasframes_video.mp4" type="video/mp4">
-      Your browser can't play this video. <a href="static/videos/layersasframes_video.mp4">Download it (MP4, 16 MB)</a>.
-    </video>
-  </div>
-</section>
-
-<section class="container">
-  <h2>Method</h2>
-  <div class="cols">
-    <figure>
-      <img src="static/images/method.webp" width="1088" height="1459" loading="lazy" alt="Method overview: layered image as a clip, video diffusion with composite guidance and LoRA, and layer recovery with triangulation matting.">
-      <figcaption><b>Method overview.</b> The composite <i>I</i> is the first frame, and each layer follows as <i>r</i> frames, half over a black canvas (<i>I</i><sup>b</sup><sub><i>k</i></sub>) and half over a white one (<i>I</i><sup>w</sup><sub><i>k</i></sub>) (shown for Wan2.2). The frozen VAE encodes <i>I</i> into a clean latent <b>c</b> and each layer into one latent. The DiT, trained only through LoRA and 𝒫<sub>c</sub>, denoises all layers jointly, with 𝒫<sub>c</sub>(<b>c</b>) added to every frame's tokens.</figcaption>
-    </figure>
-    <div class="text">
-      <p><b>Layers as frames.</b> Image layers and video frames are both ordered sequences of spatially aligned images, progressing along depth rather than time. Given an RGB image <i>I</i> and the number of layers <i>K</i>, the clip starts with <i>I</i> as the conditioning frame, followed by the layers in front-to-back order <i>L<sub>K</sub></i>, …, <i>L</i><sub>1</sub>. Allocating <i>r</i> frames per layer, where <i>r</i> is the VAE's temporal compression (4 for Wan2.2, 8 for LTX-2.5), makes every layer occupy exactly one latent.</p>
-      <table class="tbl map">
-        <caption>How LayersAsFrames reuses each I2V component.</caption>
-        <thead><tr><th class="l">Video model</th><th class="l">Layer decomposition</th></tr></thead>
-        <tbody>
-          <tr><td class="l">Frozen 3D VAE</td><td class="l">encodes each layer as one latent</td></tr>
-          <tr><td class="l">Frame index in 3D RoPE</td><td class="l">layer index (depth order)</td></tr>
-          <tr><td class="l">Spatio-temporal attention</td><td class="l">layers attend to each other</td></tr>
-          <tr><td class="l">First-frame conditioning</td><td class="l">conditions on the composite</td></tr>
-          <tr><td class="l">Variable clip length</td><td class="l">variable number of layers <i>K</i></td></tr>
-        </tbody>
-      </table>
-      <p><b>Transparency with an RGB-only VAE.</b> Compositing each layer onto a black and a white canvas gives</p>
-      <p class="math"><i>I</i><sup>b</sup><sub><i>k</i></sub> = α<sub><i>k</i></sub><i>C<sub>k</sub></i>, &emsp; <i>I</i><sup>w</sup><sub><i>k</i></sub> = α<sub><i>k</i></sub><i>C<sub>k</sub></i> + (1 − α<sub><i>k</i></sub>).</p>
-      <p>Both are ordinary RGB frames, so the pretrained VAE encodes them unchanged. Following triangulation matting, alpha and color are recovered analytically:</p>
-      <p class="math">α<sub><i>k</i></sub> = 1 − mean(<i>I</i><sup>w</sup><sub><i>k</i></sub> − <i>I</i><sup>b</sup><sub><i>k</i></sub>), &emsp; <i>C<sub>k</sub></i> = (<i>I</i><sup>b</sup><sub><i>k</i></sub> + <i>I</i><sup>w</sup><sub><i>k</i></sub> − 1 + α<sub><i>k</i></sub>) / 2α<sub><i>k</i></sub>.</p>
-      <p><b>Composite guidance.</b> A trainable patch embedding 𝒫<sub>c</sub>, initialized from the pretrained one and scaled by 0.1, adds the clean composite latent to the tokens of every frame (∼0.6M parameters).</p>
-      <p><b>High-noise sampling.</b> Layer assignment is largely decided in the earliest denoising steps, so with probability 0.5 we draw σ ∼ U[0.95, 1]; otherwise we use the backbone's shifted timestep schedule.</p>
+  <div class="stage" id="hero">
+    <div class="stage-head">
+      <h2 class="stage-title">Depth-ordered layers are time-ordered frames</h2>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" class="sbtn" id="h-layers" aria-pressed="true">Layers</button>
+        <button type="button" class="sbtn" id="h-frames" aria-pressed="false">Frames</button>
+      </div>
+    </div>
+    <div class="h-stage" id="h-stage" role="img" aria-label="A design and its four RGBA layers morph between an ordered depth stack and the frames of a video clip."></div>
+    <div class="ctrls">
+      <button type="button" class="sbtn" id="h-play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Auto</button>
+      <label class="rng" for="h-t"><span>Depth</span><input type="range" id="h-t" min="0" max="1000" value="0"><span>Time</span></label>
     </div>
   </div>
 </section>
 
+<section class="container narrow">
+  <h2>Abstract</h2>
+  <p class="abstract">Image layer decomposition unlocks fine-grained editability from flattened visuals by recovering an ordered stack of editable RGBA layers. Existing generative methods achieve this by heavily retrofitting image diffusion models with dedicated RGBA autoencoders, custom layer-axis modifications, and large proprietary datasets. Instead, we uncover a simpler, more natural foundation in pretrained image-to-video (I2V) diffusion models, whose innate priors for occlusion, amodal completion, and variable-length sequence generation align directly with layer decomposition. <i>LayersAsFrames</i> reformulates layer decomposition as I2V generation, treating the input composite as the first frame and its depth-ordered layers as subsequent frames. To preserve frozen RGB video autoencoders without modification, we render each RGBA layer over black and white backgrounds, recovering color and transparency analytically without training a dedicated RGBA autoencoder. We train using LoRA on only 19.3K public Crello designs across Wan2.2 and LTX-2.5 and achieve the best IoU@5 and lowest L1 on Crello (second only to proprietary LiWi at IoU@0), outperform all baselines in zero-shot IoU@0 on LICA and PrismLayersPro, and run 4.2–7.8× faster than Qwen-Image-Layered. On textile color separation, fine-tuning on only 150 artworks outperforms prior methods in L1 and PSNR.</p>
+</section>
+
+<!-- 2. Why layers -->
 <section class="container">
-  <h2>Why video priors?</h2>
-  <div class="cols even">
-    <figure>
-      <img src="static/images/probe.webp" width="999" height="407" loading="lazy" alt="Pretrained LTX-2.5 prompted to remove elements front to back.">
-      <figcaption><b>Probing pretrained video generation.</b> Without task-specific fine-tuning, pretrained LTX-2.5 prompted to remove its elements from front to back progressively removes overlaid content such as text and plausibly completes the revealed background.</figcaption>
-    </figure>
-    <figure>
-      <img src="static/images/early.webp" width="1061" height="396" loading="lazy" alt="Predicted clean layers at several denoising steps.">
-      <figcaption><b>Layer structure is assigned early in denoising.</b> Already at step 1 (σ ≥ 0.986), major elements are assigned to their layers; later steps only refine details. This motivates sampling high noise levels more often during training.</figcaption>
-    </figure>
+  <h2>Designs are made in layers, but shared flat</h2>
+  <div class="stage">
+    <div class="ed" id="ed">
+      <div>
+        <div class="ed-poster" id="ed-poster" tabindex="0" role="img" aria-label="Layered poster. Drag the photo, or focus here and use the arrow keys, to move it.">
+          <svg viewBox="0 0 160 100" aria-hidden="true"><use href="#L1" width="160" height="100"/></svg>
+          <svg viewBox="0 0 160 100" aria-hidden="true"><use href="#L2" width="160" height="100"/></svg>
+          <svg viewBox="0 0 160 100" aria-hidden="true"><use href="#L3" width="160" height="100" class="l3"/></svg>
+          <svg viewBox="0 0 160 100" aria-hidden="true" class="l4"><use href="#L4" width="160" height="100"/></svg>
+        </div>
+        <p class="ed-msg" id="ed-msg" aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="seg" role="group" aria-label="Representation">
+          <button type="button" class="sbtn" data-m="flat" aria-pressed="false">Flat image</button>
+          <button type="button" class="sbtn" data-m="layers" aria-pressed="true">Layers</button>
+        </div>
+        <div class="ed-stack" id="ed-stack" aria-hidden="true"></div>
+        <div class="ed-acts">
+          <div class="ed-act"><h4>Recolor</h4><p>the color blocks, L2</p><div class="act" id="ed-sw"></div></div>
+          <div class="ed-act"><h4>Move</h4><p>drag the photo, L3</p><div class="act"><button type="button" class="sbtn" id="ed-reset">Reset</button></div></div>
+          <div class="ed-act"><h4>Remove</h4><p>the lettering, L4</p><div class="act"><button type="button" class="sbtn" id="ed-rm" aria-pressed="false">Remove</button></div></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
+<!-- 3. Video priors -->
 <section class="container">
-  <h2>Results</h2>
-  <h3>Layer decomposition on Crello, LICA and PrismLayersPro</h3>
-  <div class="scroll">
-    <table class="tbl big"><thead><tr><th rowspan="3" class="l">Method</th><th rowspan="3">Size</th><th rowspan="3">Prop.</th><th colspan="6" class="ds">Crello</th><th colspan="6" class="ds">LICA (zero-shot)</th><th colspan="6" class="ds">PrismLayersPro (zero-shot)</th></tr><tr><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th></tr><tr><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th></tr></thead><tbody><tr class="grp"><td colspan="21">Iterative, Crello-trained</td></tr>
+  <h2>Video models already understand layers</h2>
+  <div class="stage">
+    <div class="pill">Prompt: <span>“Remove elements one by one, front to back”</span></div>
+    <div class="pr">
+      <div class="pr-in"><div class="pr-lab">input design</div><img src="static/images/probe_0.webp" width="586" height="822" alt="Input design: a paintball promotion with overlaid text."></div>
+      <div class="pr-model">Image-to-video model<small>pretrained LTX-2.5, no fine-tuning</small></div>
+      <div>
+        <div class="pr-big">
+          <div class="pr-view" id="pr-view">
+            <img src="static/images/probe_0.webp" alt="Frame 0, the input" class="on">
+            <img src="static/images/probe_8.webp" alt="Frame 8: the text in front starts to disappear">
+            <img src="static/images/probe_10.webp" alt="Frame 10: overlays leave one by one">
+            <img src="static/images/probe_24.webp" alt="Frame 24: the hidden background is filled in">
+          </div>
+          <div class="pr-txt" aria-live="polite"><div class="fr" id="pr-fr">Frame 0</div><h4 id="pr-h">Input</h4><p id="pr-p">The design the model is conditioned on.</p></div>
+        </div>
+        <div class="ctrls">
+          <button type="button" class="sbtn" id="pr-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play</button>
+          <label class="rng" for="pr-t"><span>Frame</span><input type="range" id="pr-t" min="0" max="24" step="1" value="0"><b id="pr-n">0</b></label>
+        </div>
+        <div class="pr-thumbs" id="pr-thumbs"></div>
+      </div>
+    </div>
+    <div class="banner"><mark>LayersAsFrames</mark> is the first to use <mark>video models</mark> for single-image layer decomposition.<small>Occlusion, depth order and completion are already in the pretrained model.</small></div>
+  </div>
+</section>
+
+<!-- 4. Method -->
+<section class="container" id="method">
+  <h2>Method</h2>
+  <div class="stage" id="m-stage">
+    <div class="stage-head">
+      <h3 class="stage-title" id="m-title"><span class="n">1</span>A layered image becomes a video clip</h3>
+      <div class="m-steps" id="m-steps" role="group" aria-label="Method steps"></div>
+    </div>
+    <div class="m-wrap"><svg class="m-svg" id="m-svg" viewBox="0 0 1000 650" role="img" aria-label="LayersAsFrames pipeline, built up step by step"></svg></div>
+    <div class="m-cap">
+      <p id="m-text" aria-live="polite"></p>
+    </div>
+    <div class="ctrls">
+      <button type="button" class="sbtn" id="m-prev">← Prev</button>
+      <button type="button" class="sbtn" id="m-next">Next →</button>
+      <button type="button" class="sbtn" id="m-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button>
+      <label class="rng m-ctl" for="m-sig" data-step="3"><span>Noise level σ</span><input type="range" id="m-sig" min="0" max="100" value="60"><b id="m-sigv">0.60</b></label>
+      <div class="rng m-ctl" data-step="5"><button type="button" class="sbtn" id="m-run">Run denoising</button><input type="range" id="m-k" min="0" max="30" value="30" aria-label="Denoising step"><b id="m-kv">30/30</b></div>
+    </div>
+  </div>
+
+  <div class="stage stage-gap">
+    <div class="stage-head">
+      <div>
+        <h3 class="stage-title">Transparency from two canvases</h3>
+        <p class="stage-sub">An RGB-only video VAE never sees alpha. Render each layer over black and over white, and alpha and color come back exactly.</p>
+      </div>
+    </div>
+    <div class="tm">
+      <figure><canvas id="tm-b" width="240" height="150"></canvas><span class="op">&amp;</span><figcaption>over black, <b>I<sup>b</sup> = αC</b></figcaption></figure>
+      <figure><canvas id="tm-w" width="240" height="150"></canvas><span class="op">→</span><figcaption>over white, <b>I<sup>w</sup> = αC + 1 − α</b></figcaption></figure>
+      <figure><canvas id="tm-a" width="240" height="150"></canvas><span class="op">&amp;</span><figcaption>recovered <b>α</b></figcaption></figure>
+      <figure><canvas id="tm-c" width="240" height="150"></canvas><figcaption>recovered <b>RGBA layer</b></figcaption></figure>
+    </div>
+    <div class="tm-eq">α = 1 − mean(I<sup>w</sup> − I<sup>b</sup>) &emsp; C = (I<sup>b</sup> + I<sup>w</sup> − 1 + α) / 2α</div>
+    <div class="ctrls">
+      <label class="rng" for="tm-col" style="flex:0 0 auto"><span>Layer color</span><input type="color" id="tm-col" value="#ff6b5b"></label>
+      <label class="rng" for="tm-op"><span>Opacity</span><input type="range" id="tm-op" min="0" max="100" value="70"><b id="tm-opv">0.70</b></label>
+      <span class="note" id="tm-err" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="cols even gap-top">
+    <div class="text">
+      <p><b>Frozen video VAEs handle RGBA.</b> On AIM-500 at 1024×1024, both frozen video VAEs with the dual-canvas encoding match or beat image VAEs retrained for alpha, even though they compress to more compact latents.</p>
+    </div>
+    <div>
+      <div class="scroll"><table class="tbl"><thead><tr><th class=l>Method</th><th class=l>Latent</th><th>PSNR ↑</th><th>SSIM ↑</th><th>rFID ↓</th><th>LPIPS ↓</th><th>α MAE ↓</th></tr></thead><tbody><tr><td class="l">AlphaVAE-FLUX<sup>†</sup> [55]</td><td class="l">f8c16</td><td>36.94</td><td>0.9737</td><td>11.79</td><td>0.0283</td><td>0.0057</td></tr><tr><td class="l">Qwen RGBA-VAE [61]</td><td class="l">f8c16</td><td class="u">38.62</td><td class="b">0.9802</td><td>5.31</td><td class="u">0.0123</td><td>0.0047</td></tr><tr class=ours><td class="l">LTX-2.5 [13] (frozen)</td><td class="l">f32t8c128</td><td>37.84</td><td>0.9695</td><td class="u">4.38</td><td>0.0179</td><td class="u">0.0042</td></tr><tr class=ours><td class="l">Wan2.2 [51] (frozen)</td><td class="l">f16t4c48</td><td class="b">39.90</td><td class="u">0.9799</td><td class="b">3.09</td><td class="b">0.0109</td><td class="b">0.0033</td></tr></tbody></table></div>
+      <p class="tcap">f/t/c: spatial/temporal downsampling and channels. <sup>†</sup>Published numbers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Prior vs ours -->
+<section class="container">
+  <h2>Every part of the video model is repurposed</h2>
+  <div class="stage prior" id="pv">
+    <div class="stage-head">
+      <h3 class="stage-title" id="pv-title">Prior layer models retrofit an image model</h3>
+      <div class="seg" role="group" aria-label="Pipeline">
+        <button type="button" class="sbtn" data-v="prior" aria-pressed="true">Prior layer models</button>
+        <button type="button" class="sbtn" data-v="ours" aria-pressed="false">LayersAsFrames</button>
+      </div>
+    </div>
+    <div class="pv">
+      <div class="pv-img"><svg viewBox="0 0 160 100" role="img" aria-label="Input image"><use href="#I" width="160" height="100"/></svg></div>
+      <span class="pv-arrow">→</span>
+      <div class="pv-box"><div class="flip"><div class="face a">RGBA VAE<small>🔥 new, trained first</small></div><div class="face b">Video VAE<small>❄ frozen, unchanged</small></div></div></div>
+      <span class="pv-arrow">→</span>
+      <div class="pv-box"><div class="flip"><div class="face a">Layered DiT<small>🔥 layer-specific changes</small></div><div class="face b">Video DiT<small>❄ frozen + 🔥 LoRA</small></div></div></div>
+      <span class="pv-arrow">→</span>
+      <div class="pv-out" id="pv-out"></div>
+    </div>
+    <div class="pv-tags">
+      <div class="pv-tag"><b><span class="t-a">Extra inputs</span><span class="t-b">Image only</span></b><p><span class="t-a">Many need per-layer boxes or text.</span><span class="t-b">Just the image and K.</span></p></div>
+      <div class="pv-tag"><b><span class="t-a">New RGBA autoencoder</span><span class="t-b">Frozen video VAE</span></b><p><span class="t-a">Trained before the diffusion model.</span><span class="t-b">Black and white canvases carry alpha.</span></p></div>
+      <div class="pv-tag"><b><span class="t-a">Layer-specific changes</span><span class="t-b">Only LoRA trained</span></b><p><span class="t-a">Extra positional encodings, multi-stage training.</span><span class="t-b">Plus a ~0.6M-parameter composite embedding.</span></p></div>
+      <div class="pv-tag"><b><span class="t-a">Large layered datasets</span><span class="t-b">19.3K public designs</span></b><p><span class="t-a">MRT 10M+, PixelART 4M, Qwen-Image-Layered undisclosed.</span><span class="t-b">The public Crello dataset.</span></p></div>
+    </div>
+    <div class="pv-foot"><span class="big" id="pv-sec">62.1 s</span><span id="pv-secl">per design, Qwen-Image-Layered</span></div>
+    <div class="scroll">
+      <table class="rep">
+        <thead><tr><th>Video model part</th><th class="o">LayersAsFrames uses it for</th><th class="p">Prior layer models need instead</th></tr></thead>
+        <tbody>
+          <tr><td>First-frame conditioning</td><td class="o">conditions on the composite image</td><td class="p">extra inputs, such as per-layer boxes or text</td></tr>
+          <tr><td>Frozen 3D VAE</td><td class="o">encodes layers over black and white, exact alpha</td><td class="p">a new RGBA autoencoder, trained first</td></tr>
+          <tr><td>Frame index in 3D RoPE</td><td class="o">the layer index, in depth order</td><td class="p">extra layer positional encodings</td></tr>
+          <tr><td>Spatio-temporal attention</td><td class="o">layers attend to each other</td><td class="p">layer-specific changes, multi-stage training</td></tr>
+          <tr><td>Variable clip length</td><td class="o">any number of layers K</td><td class="p">—</td></tr>
+          <tr><td>Pretrained video priors</td><td class="o">occlusion, depth order, completion</td><td class="p">large layered datasets (MRT 10M+, PixelART 4M)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Results -->
+<section class="container" id="results">
+  <h2>Best results on Crello, LICA and PrismLayersPro</h2>
+  <div class="cards" id="cards">
+    <button type="button" class="card c-blue" data-cell="5"><div class="k">Crello</div><div class="v" data-to="52.6" data-dp="1" data-suf="%">52.6%</div><div class="d">lower RGB L1 than LayerD, the lowest of all methods</div><div class="vs">0.036 vs 0.076 LayerD</div></button>
+    <button type="button" class="card c-green" data-cell="9"><div class="k">LICA, zero-shot</div><div class="v" data-to="5.5" data-dp="1" data-pre="+">+5.5</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.755 vs 0.700 LayerD</div></button>
+    <button type="button" class="card c-amber" data-cell="15"><div class="k">PrismLayersPro, zero-shot</div><div class="v" data-to="4.7" data-dp="1" data-pre="+">+4.7</div><div class="d">IoU@0 points over the best baseline</div><div class="vs">0.742 vs 0.695 Stable-Layers</div></button>
+    <button type="button" class="card c-purple" data-cell="4"><div class="k">Crello</div><div class="v" data-to="0.936" data-dp="3">0.936</div><div class="d">IoU@5, the best of all methods</div><div class="vs">0.936 vs 0.931 LiWi<sup>†</sup></div></button>
+  </div>
+  <p class="tcap" style="text-align:center">Click a card to find it in the table. All numbers are for LayersAsFrames with LTX-2.5.</p>
+
+  <div class="scroll gap-top">
+    <table class="tbl big" id="t3"><thead><tr><th rowspan="3" class="l">Method</th><th rowspan="3">Size</th><th rowspan="3">Prop.</th><th colspan="6" class="ds">Crello</th><th colspan="6" class="ds">LICA (zero-shot)</th><th colspan="6" class="ds">PrismLayersPro (zero-shot)</th></tr><tr><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th><th colspan="2">IoU ↑</th><th colspan="2">L1 ↓</th><th colspan="2">Comp. ↑</th></tr><tr><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th><th>@0</th><th>@5</th><th>@0</th><th>@5</th><th>PSNR</th><th>SSIM</th></tr></thead><tbody><tr class="grp"><td colspan="21">Iterative, Crello-trained</td></tr>
 <tr><td class="l">LayerD [46]</td><td>0.27B</td><td>✗</td><td>0.771</td><td>0.907</td><td>0.076</td><td>0.040</td><td class="b">34.5</td><td class="b">0.985</td><td>0.700</td><td>0.878</td><td>0.081</td><td>0.045</td><td class="b">36.5</td><td class="b">0.992</td><td>0.645</td><td>0.879</td><td>0.054</td><td class="b">0.030</td><td class="b">37.2</td><td class="b">0.991</td></tr>
 <tr class="grp"><td colspan="21">One pass, zero-shot</td></tr>
 <tr><td class="l">Qwen-Image-Layered [61]</td><td>20.6B</td><td>✓</td><td>0.710</td><td>0.863</td><td>0.104</td><td>0.055</td><td>27.2</td><td>0.885</td><td>0.591</td><td>0.811</td><td>0.131</td><td>0.066</td><td>27.8</td><td>0.931</td><td>0.691</td><td>0.869</td><td>0.064</td><td>0.042</td><td class="u">29.4</td><td>0.931</td></tr>
@@ -120,81 +284,91 @@
 <tr class=ours><td class="l">Ours (Wan2.2)</td><td>5.7B</td><td>✗</td><td>0.850</td><td>0.927</td><td class="u">0.041</td><td class="u">0.028</td><td class="u">28.7</td><td class="u">0.911</td><td class="u">0.742</td><td class="u">0.884</td><td class="u">0.070</td><td class="u">0.037</td><td class="u">30.2</td><td class="u">0.960</td><td class="u">0.729</td><td class="u">0.901</td><td class="b">0.048</td><td>0.033</td><td>29.2</td><td>0.935</td></tr>
 <tr class=ours><td class="l">Ours (LTX-2.5)</td><td>21.7B</td><td>✗</td><td class="u">0.874</td><td class="b">0.936</td><td class="b">0.036</td><td class="b">0.025</td><td>28.6</td><td>0.898</td><td class="b">0.755</td><td class="b">0.885</td><td class="b">0.066</td><td class="b">0.036</td><td>29.8</td><td>0.957</td><td class="b">0.742</td><td class="b">0.905</td><td class="b">0.048</td><td class="u">0.032</td><td class="u">29.4</td><td class="u">0.941</td></tr></tbody></table>
   </div>
-  <p class="tcap">IoU and L1 follow LayerD's protocol at 0 and up to 5 merges; PSNR and SSIM compare the recomposited layers with the input. Size: denoiser and VAE parameters. Prop.: trained on non-public layered data. <sup>∗</sup>Fine-tuned from Qwen-Image-Layered without layer annotations. <sup>†</sup>Published numbers. Best in <b>bold</b>, second <u>underlined</u>.</p>
+  <p class="tcap">IoU and L1 follow LayerD's protocol at 0 and up to 5 merges; PSNR and SSIM compare the recomposited layers with the input. Size: denoiser and VAE parameters. Prop.: trained on non-public layered data. <sup>∗</sup>Fine-tuned from Qwen-Image-Layered without layer annotations. <sup>†</sup>Published numbers; no public weights. Best in <b>bold</b>, second <u>underlined</u>.</p>
 
+  <div class="stage gap-top" data-cv="lica">
+    <div class="stage-head"><h3 class="stage-title">Designs never seen in training</h3><p class="stage-sub">Zero-shot on LICA. Pick a method to see its four layers.</p></div>
+  </div>
+  <div class="stage stage-gap" data-cv="crello">
+    <div class="stage-head"><h3 class="stage-title">Five layers on Crello</h3><p class="stage-sub">Qwen-Image-Layered merges elements and misorders layers.</p></div>
+  </div>
+</section>
+
+<!-- 7. Efficiency -->
+<section class="container">
+  <h2>Far less data, far less time</h2>
+  <div class="stage" id="race-stage">
+    <div class="stage-head">
+      <h3 class="stage-title">Time per design on one H200</h3>
+      <div class="seg" role="group" aria-label="Layer count">
+        <button type="button" class="sbtn" data-r="avg" aria-pressed="true">Average</button>
+        <button type="button" class="sbtn" data-r="k8" aria-pressed="false">8 layers</button>
+      </div>
+    </div>
+    <div class="race" id="race"></div>
+    <div class="ctrls"><button type="button" class="sbtn on" id="race-run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Race</button><span class="note" style="margin:0">Replayed 10× faster. Memory: 33.0 GiB (Wan2.2) and 46.8 GiB (LTX-2.5) vs 61.9 GiB.</span></div>
+  </div>
+  <div class="stage stage-gap">
+    <div class="dv">
+      <div class="dv-sq" aria-hidden="true">
+        <div class="a"></div><div class="b"></div><div class="c"></div>
+        <span style="right:8px;top:8px">MRT · 10M+ layered samples</span>
+        <span class="lb">PixelART · 4M</span>
+        <span class="lc" style="color:#3ccf7a;font-weight:700">← ours</span>
+      </div>
+      <div>
+        <div class="dv-k">19.3K</div>
+        <p style="color:#e6e9ef;font-size:17px">public designs, drawn to scale against the layered corpora of prior work.</p>
+        <p>With just 1,000 designs (about 5%), LayersAsFrames reaches 0.809 IoU@0, close to full-data training. Even 100 designs give 0.743.</p>
+      </div>
+    </div>
+  </div>
   <div class="cols even gap-top">
     <figure>
-      <img src="static/images/decomp.webp" width="1125" height="987" loading="lazy" alt="Zero-shot LICA design decomposed into four layers.">
-      <figcaption><b>Zero-shot on LICA.</b> Qwen-Image-Layered scatters text and bars across layers and leaves the grid in the background (red dashed boxes), while LayersAsFrames recovers the ground-truth layers with both backbones.</figcaption>
-    </figure>
-    <figure>
-      <img src="static/images/crello.webp" width="1125" height="1088" loading="lazy" alt="Qualitative comparison on a Crello design with five layers.">
-      <figcaption><b>Crello (K = 5).</b> Qwen-Image-Layered merges elements, misorders layers, or leaves elements in the background. LayersAsFrames stays close to the ground truth with both backbones. IoU@0 is shown on the left.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="container">
-  <h2>RGBA with a frozen video VAE</h2>
-  <div class="cols even">
-    <div class="text">
-      <p>We evaluate RGBA reconstruction on AIM-500 at 1024×1024. Frozen video VAEs with our dual-canvas encoding match or exceed image VAEs retrained for alpha, even though both Wan2.2 and LTX-2.5 compress to more spatially compact latents.</p>
-    </div>
-    <div>
-      <div class="scroll"><table class="tbl"><thead><tr><th class=l>Method</th><th class=l>Latent</th><th>PSNR ↑</th><th>SSIM ↑</th><th>rFID ↓</th><th>LPIPS ↓</th><th>α MAE ↓</th></tr></thead><tbody><tr><td class="l">AlphaVAE-FLUX<sup>†</sup> [55]</td><td class="l">f8c16</td><td>36.94</td><td>0.9737</td><td>11.79</td><td>0.0283</td><td>0.0057</td></tr><tr><td class="l">Qwen RGBA-VAE [61]</td><td class="l">f8c16</td><td class="u">38.62</td><td class="b">0.9802</td><td>5.31</td><td class="u">0.0123</td><td>0.0047</td></tr><tr class=ours><td class="l">LTX-2.5 [13] (frozen)</td><td class="l">f32t8c128</td><td>37.84</td><td>0.9695</td><td class="u">4.38</td><td>0.0179</td><td class="u">0.0042</td></tr><tr class=ours><td class="l">Wan2.2 [51] (frozen)</td><td class="l">f16t4c48</td><td class="b">39.90</td><td class="u">0.9799</td><td class="b">3.09</td><td class="b">0.0109</td><td class="b">0.0033</td></tr></tbody></table></div>
-      <p class="tcap">f/t/c: spatial/temporal downsampling and channels. <sup>†</sup>Published numbers.</p>
-    </div>
-  </div>
-</section>
-
-<section class="container">
-  <h2>Analysis</h2>
-  <div class="cols even">
-    <figure>
       <img src="static/images/efficiency.webp" width="1185" height="530" loading="lazy" alt="IoU versus training set size, and inference time versus number of layers.">
-      <figcaption><b>Data-efficient and fast.</b> (a) IoU on Crello versus training designs under a reduced budget: with ∼5% of the data, LayersAsFrames matches full-data performance. (b) Time per design versus K on one H200: 4.2–7.8× faster than Qwen-Image-Layered, and the gap widens with K.</figcaption>
+      <figcaption><b>Data-efficient and fast.</b> (a) IoU on Crello versus training designs under a reduced budget. (b) Time per design versus K: the gap to Qwen-Image-Layered widens with K.</figcaption>
     </figure>
     <figure>
       <img src="static/images/perk.webp" width="1185" height="470" loading="lazy" alt="IoU@0 per layer count on Crello and LICA.">
-      <figcaption><b>IoU@0 per layer count K</b> on Crello and LICA (zero-shot). Baselines drop sharply beyond K = 2, while LayersAsFrames degrades gradually; LTX-2.5 leads at every K.</figcaption>
+      <figcaption><b>IoU@0 per layer count K.</b> Baselines drop sharply beyond K = 2, while LayersAsFrames degrades gradually; LTX-2.5 leads at every K.</figcaption>
     </figure>
   </div>
   <div class="cols even gap-top">
-    <div class="text">
-      <p><b>Speed and memory.</b> On average, LayersAsFrames takes 8.0 s (Wan2.2) and 14.9 s (LTX-2.5) per design, versus 62.1 s for Qwen-Image-Layered and 59.6 s for Stable-Layers. At K = 8, Qwen-Image-Layered takes 121 s versus 30 s and 17 s for ours. Average GPU memory is 33.0 GiB (Wan2.2) and 46.8 GiB (LTX-2.5), versus 61.9 GiB.</p>
-      <p><b>Ablation.</b> Under a reduced training budget on Wan2.2, high-noise (HN) sampling raises IoU@0 from 0.730 to 0.766, with the largest gain on designs with K ≥ 5 layers. Composite guidance (CG) mainly improves color fidelity.</p>
-    </div>
-    <div>
-      <div class="scroll"><table class="tbl"><thead><tr><th class=l>HN</th><th class=l>CG</th><th>IoU@0 ↑</th><th>IoU@0 (K≥5) ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr><td class="l">✗</td><td class="l">✗</td><td>0.730</td><td>0.552</td><td>0.133</td><td>0.060</td></tr><tr><td class="l">✗</td><td class="l">✓</td><td>0.751</td><td>0.587</td><td>0.122</td><td class="u">0.052</td></tr><tr><td class="l">✓</td><td class="l">✗</td><td class="u">0.766</td><td class="b">0.606</td><td class="u">0.116</td><td>0.054</td></tr><tr class=ours><td class="l">✓</td><td class="l">✓</td><td class="b">0.774</td><td class="u">0.592</td><td class="b">0.110</td><td class="b">0.051</td></tr></tbody></table></div>
-    </div>
-  </div>
-</section>
-
-<section class="container">
-  <h2>Generalization beyond graphic designs</h2>
-  <div class="cols even">
     <figure>
-      <img src="static/images/poster.webp" width="1210" height="1248" loading="lazy" alt="Zero-shot decomposition of two vintage posters.">
-      <figcaption><b>Zero-shot decomposition of real-world artwork.</b> Qwen-Image-Layered keeps almost the whole poster in one layer, while LayersAsFrames separates the figure, the lettering and the background.</figcaption>
+      <img src="static/images/early.webp" width="1061" height="396" loading="lazy" alt="Predicted clean layers at several denoising steps.">
+      <figcaption><b>Layer structure is assigned early in denoising.</b> By step 1 (σ ≥ 0.986) major elements already sit in their layers, so training samples high noise levels more often.</figcaption>
     </figure>
     <div>
-      <figure>
-        <img src="static/images/artwork.webp" width="977" height="613" loading="lazy" alt="Zero-shot decomposition of a painting.">
-        <figcaption><b>Zero-shot decomposition of artwork.</b> Trained only on graphic designs, LayersAsFrames separates the girl, meadow and background.</figcaption>
-      </figure>
-      <figure class="gap-top">
-        <img src="static/images/natural.webp" width="1168" height="1542" loading="lazy" alt="Decomposition of generated natural scenes from DreamLayer.">
-        <figcaption><b>Natural scenes from DreamLayer</b>, after 2,500 further fine-tuning steps of our Wan2.2 model.</figcaption>
-      </figure>
+      <div class="scroll"><table class="tbl"><thead><tr><th class=l>HN</th><th class=l>CG</th><th>IoU@0 ↑</th><th>IoU@0 (K≥5) ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr><td class="l">✗</td><td class="l">✗</td><td>0.730</td><td>0.552</td><td>0.133</td><td>0.060</td></tr><tr><td class="l">✗</td><td class="l">✓</td><td>0.751</td><td>0.587</td><td>0.122</td><td class="u">0.052</td></tr><tr><td class="l">✓</td><td class="l">✗</td><td class="u">0.766</td><td class="b">0.606</td><td class="u">0.116</td><td>0.054</td></tr><tr class=ours><td class="l">✓</td><td class="l">✓</td><td class="b">0.774</td><td class="u">0.592</td><td class="b">0.110</td><td class="b">0.051</td></tr></tbody></table></div>
+      <p class="tcap">Ablation on Crello (Wan2.2, reduced budget). HN: high-noise sampling. CG: composite guidance.</p>
     </div>
   </div>
 </section>
 
+<!-- 8. Generality -->
 <section class="container">
-  <h2>Color layer separation</h2>
-  <div class="cols even">
+  <h2>One recipe, two video models, beyond designs</h2>
+  <div class="cards">
+    <div class="card c-amber" style="cursor:default"><div class="k">Two video models</div><div class="v">5.7B and 21.7B</div><div class="d">Wan2.2 and LTX-2.5 with one recipe. Both beat every baseline zero-shot.</div></div>
+    <div class="card c-purple" style="cursor:default"><div class="k">Beyond designs</div><div class="v">24.21 dB</div><div class="d">best PSNR for textile color separation, fine-tuned on only 150 artworks.</div></div>
+  </div>
+  <div class="stage gap-top" data-cv="art">
+    <div class="stage-head"><h3 class="stage-title">Trained on designs, works on paintings</h3><p class="stage-sub">Zero-shot on a painting: the girl, the meadow and the background come apart.</p></div>
+  </div>
+  <div class="cols even gap-top">
+    <figure>
+      <img src="static/images/poster.webp" width="1210" height="1248" loading="lazy" alt="Zero-shot decomposition of two vintage posters.">
+      <figcaption><b>Real-world posters, zero-shot.</b> Qwen-Image-Layered keeps almost the whole poster in one layer; LayersAsFrames separates the figure, the lettering and the background.</figcaption>
+    </figure>
+    <figure>
+      <img src="static/images/natural.webp" width="1168" height="1542" loading="lazy" alt="Decomposition of generated natural scenes from DreamLayer.">
+      <figcaption><b>Natural scenes from DreamLayer</b>, after 2,500 further fine-tuning steps of the Wan2.2 model.</figcaption>
+    </figure>
+  </div>
+  <div class="cols even gap-top">
     <div>
-      <p class="text">Without architectural changes, we apply LayersAsFrames to textile color separation, decomposing an artwork into <i>K</i> color layers. A rank-32 LoRA fine-tuned on only 150 artworks achieves the best L1 and PSNR on 100 held-out artworks, +4.08 dB over Qwen-Image-Layered fine-tuned on the same data.</p>
+      <h3>Textile color separation</h3>
+      <p class="text">The same setup splits an artwork into <i>K</i> ink layers. A rank-32 LoRA trained on 150 artworks gets the best L1 and PSNR on 100 held-out pieces, +4.08 dB over Qwen-Image-Layered fine-tuned on the same data.</p>
       <div class="scroll"><table class="tbl"><thead><tr><th class=l>Method</th><th>L1 ↓</th><th>PSNR ↑</th><th>SSIM ↑</th></tr></thead><tbody><tr><td class="l">FSCS [1]</td><td>0.0597</td><td>22.42</td><td>0.726</td></tr><tr><td class="l">Tan et al. [47]</td><td class="u">0.0588</td><td class="u">22.73</td><td class="b">0.773</td></tr><tr><td class="l">Pigmento [48]</td><td>0.0641</td><td>21.17</td><td>0.725</td></tr><tr><td class="l">Aksoy et al. [2]</td><td>0.0743</td><td>20.59</td><td>0.690</td></tr><tr><td class="l">Qwen-Image-Layered [61] + LoRA</td><td>0.0803</td><td>20.13</td><td>0.705</td></tr><tr class=ours><td class="l">LayersAsFrames (Wan2.2)</td><td class="b">0.0554</td><td class="b">24.21</td><td class="u">0.756</td></tr></tbody></table></div>
       <p class="tcap">Per-layer metrics against pseudo-ground truth.</p>
     </div>
@@ -220,7 +394,8 @@
 </section>
 
 <footer>
-  <div class="container narrow">Website source available in this repository. Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</div>
+  <div class="container narrow">The poster in the interactive figures is a drawn illustration, not paper data. Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</div>
 </footer>
+<script src="static/js/viz.js"></script>
 </body>
 </html>
