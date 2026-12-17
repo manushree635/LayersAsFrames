@@ -359,7 +359,8 @@
 
 <!-- 7. New domains -->
 <section class="container" id="domains">
-  <h2>Extending to new domains</h2>
+  <details class="xsec">
+  <summary><h2>Extending to new domains</h2></summary>
   <p class="lead-c">Trained only on graphic designs, LayersAsFrames adapts to natural images with <b>1,000 in-domain images</b> and 2,500 fine-tuning steps, with no change to the architecture or the clip layout.</p>
   <div class="cards three">
     <div class="card static"><div class="k">MuLAn, natural images (COCO)</div><div class="v">+2.2</div><div class="d">IoU@0 over Qwen-Image-Layered + LoRA (0.807 vs 0.785), with 20.2% lower RGB L1</div></div>
@@ -383,11 +384,13 @@
       <figure class="dpane" data-d="mu" data-sub="People and objects get their own layers, and the background behind them is completed." hidden><img src="static/images/mulan.webp" width="1168" height="1510" loading="lazy" alt="MuLAn COCO images decomposed into person and object layers."></figure>
     </div>
   </div>
+  </details>
 </section>
 
 <!-- 8. Beyond designs -->
 <section class="container" id="beyond">
-  <h2>Beyond designs</h2>
+  <details class="xsec">
+  <summary><h2>Beyond designs</h2></summary>
   <div class="cards">
     <div class="card static"><div class="k">Two video models</div><div class="v">5.7B and 21.7B</div><div class="d">Wan2.2 and LTX-2.5 with one recipe. Both beat every baseline zero-shot.</div></div>
     <div class="card static"><div class="k">Textile color separation</div><div class="v">24.21 dB</div><div class="d">best PSNR of all methods, fine-tuned on only 150 artworks</div></div>
@@ -406,6 +409,7 @@
       <p class="tcap">Rank-32 LoRA trained on 150 artworks; per-layer metrics on 100 held-out artworks against pseudo-ground truth.</p>
     </div>
   </div>
+  </details>
 </section>
 
 <section class="container narrow" id="bibtex">

@@ -701,4 +701,11 @@ function dataScale() {
 const run = f => { try { f(); } catch (e) { console.error(e); } };
 [hero, editor, probe, method, matting, priorOurs, cards, viewers, speed, dataEff, dataScale,
   () => tabs('#qual', 'q', '.qpane', '#qual-sub'), () => tabs('#dom', 'd', '.dpane', '#dom-sub')].forEach(run);
+
+/* ---------- open a collapsed section when its nav link is used ---------- */
+(() => {
+  const openHash = () => { const sec = location.hash && document.querySelector(location.hash); const d = sec && sec.querySelector(':scope > details.xsec'); if (d) d.open = true; };
+  addEventListener('hashchange', openHash);
+  openHash();
+})();
 })();

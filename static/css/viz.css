@@ -298,3 +298,12 @@ h3.rh { display: flex; align-items: center; gap: 12px; text-align: left; font-si
 @media (max-width: 800px) { .cols.dom { grid-template-columns: minmax(0, 1fr); } }
 .h4.gap-top { margin-top: 30px; }
 .side .rng { gap: 14px; }
+
+/* collapsible sections */
+details.xsec > summary { list-style: none; cursor: pointer; user-select: none; text-align: center; }
+details.xsec > summary::-webkit-details-marker { display: none; }
+details.xsec > summary h2 { display: inline; }
+details.xsec > summary::after { content: "\25BE"; display: inline-block; margin-left: 12px; font-size: 22px; color: var(--s-acc); transition: transform .2s; }
+details.xsec[open] > summary::after { transform: rotate(180deg); }
+details.xsec > summary:hover h2 { color: var(--s-acc); }
+details.xsec[open] > summary { margin-bottom: 18px; }
