@@ -256,13 +256,13 @@ html { scroll-padding-top: 64px; }
 .subnav span, .rh span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--s-acc); color: #fff; font-size: 13px; font-weight: 700; flex: none; }
 .rsec { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--s-line); }
 .rsec:first-of-type { border-top: 0; padding-top: 8px; }
-details.abl > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; cursor: pointer; list-style: none; padding: 12px 16px; border: 1px solid var(--s-line); border-radius: 10px; background: var(--s-bg); }
+details.abl > summary { display: block; cursor: pointer; user-select: none; list-style: none; padding: 12px 16px; border: 1px solid var(--s-line); border-radius: 10px; background: var(--s-bg); }
 details.abl > summary::-webkit-details-marker { display: none; }
-details.abl > summary::before { content: "\25B8"; color: var(--s-acc); transition: transform .2s; }
+details.abl > summary::before { content: "\25B8"; display: inline-block; margin-right: 10px; color: var(--s-acc); transition: transform .2s; }
 details.abl[open] > summary::before { transform: rotate(90deg); }
 details.abl > summary:hover { border-color: var(--s-acc); }
 .abl-t { font-size: 19px; font-weight: 700; color: var(--s-ink); }
-.abl-s { color: var(--s-mute); font-size: 15px; }
+.abl-s { color: var(--s-mute); font-size: 15px; margin-left: 12px; }
 details.abl[open] > summary { margin-bottom: 18px; }
 h3.rh { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 21px; margin: 0 0 18px; }
 .h4 { font-size: 17px; margin: 0 0 10px; }
