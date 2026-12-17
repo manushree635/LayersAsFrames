@@ -355,19 +355,6 @@
     </div>
   </div>
 
-  <details class="rsec abl" id="r-abl">
-    <summary><span class="abl-t">Ablations</span><span class="abl-s">Both training choices help, most on complex designs</span></summary>
-    <div class="cols even">
-      <figure>
-        <img src="static/images/early.webp" width="1061" height="396" loading="lazy" alt="Predicted clean layers at several denoising steps.">
-        <figcaption><b>Layer structure is assigned early in denoising.</b> By step 1 (σ ≥ 0.986) the main elements already sit in their layers, so training samples high noise levels more often.</figcaption>
-      </figure>
-      <div>
-        <div class="scroll"><table class="tbl"><thead><tr><th class=l>HN</th><th class=l>CG</th><th>IoU@0 ↑</th><th>IoU@0 (K≥5) ↑</th><th>L1@0 ↓</th><th>L1@5 ↓</th></tr></thead><tbody><tr><td class="l">✗</td><td class="l">✗</td><td>0.730</td><td>0.552</td><td>0.133</td><td>0.060</td></tr><tr><td class="l">✗</td><td class="l">✓</td><td>0.751</td><td>0.587</td><td>0.122</td><td class="u">0.052</td></tr><tr><td class="l">✓</td><td class="l">✗</td><td class="u">0.766</td><td class="b">0.606</td><td class="u">0.116</td><td>0.054</td></tr><tr class=ours><td class="l">✓</td><td class="l">✓</td><td class="b">0.774</td><td class="u">0.592</td><td class="b">0.110</td><td class="b">0.051</td></tr></tbody></table></div>
-        <p class="tcap">Crello, Wan2.2, reduced budget. HN: high-noise sampling. CG: composite guidance. High-noise sampling lifts IoU@0 on designs with K ≥ 5 from 0.552 to 0.606.</p>
-      </div>
-    </div>
-  </details>
 </section>
 
 <!-- 7. New domains -->
