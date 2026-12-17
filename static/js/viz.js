@@ -701,4 +701,30 @@ function dataScale() {
 const run = f => { try { f(); } catch (e) { console.error(e); } };
 [hero, editor, probe, method, matting, priorOurs, cards, viewers, speed, dataEff, dataScale,
   () => tabs('#qual', 'q', '.qpane', '#qual-sub'), () => tabs('#dom', 'd', '.dpane', '#dom-sub')].forEach(run);
+
+/* ---------- results tabs ---------- */
+(() => {
+  const bar = $('.rtabs');
+  if (!bar) return;
+  const tabs = $$('[role=tab]', bar);
+  const show = (t, focus) => {
+    tabs.forEach(b => {
+      const on = b === t;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      $('#' + b.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
+  const fromHash = () => { const t = tabs.find(b => '#' + b.getAttribute('aria-controls') === location.hash); if (t) show(t); };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+})();
 })();
